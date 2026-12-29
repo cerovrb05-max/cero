@@ -6,13 +6,14 @@
 {% if missing %}
 <p class="note"><strong>No model configured</strong> for {{ missing | join(", ") }}. Search works now. Answers start once the slots in <code>config/models.yaml</code> are filled.</p>
 {% endif %}
+{% if not ready.hotpot and not ready.msmarco %}<p class="note">Search is not set up yet. Run <code>python -m cero prepare-data</code>, then <code>python -m cero build-index</code>, and reload this page.</p>{% endif %}
 <form id="ask" class="ask">
   <label for="query">Question</label>
   <textarea id="query" name="query" rows="2" maxlength="1000" required placeholder="Type a question"></textarea>
   <div class="row">
     <label for="dataset">Search in</label>
     <select id="dataset" name="dataset">
-      {% for key, name in datasets.items() %}<option value="{{ key }}"{% if not ready[key] %} disabled{% endif %}>{{ name }}{% if not ready[key] %} (not downloaded){% endif %}</option>{% endfor %}
+      {% for key, name in datasets.items() %}<option value="{{ key }}"{% if not ready[key] %} disabled{% endif %}>{{ name }}{% if not ready[key] %} (not set up yet){% endif %}</option>{% endfor %}
     </select>
     <button type="button" class="quiet" id="sample">Use a dataset question</button>
     <button type="submit" id="go">Ask</button>

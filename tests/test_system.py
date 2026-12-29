@@ -180,6 +180,8 @@ def test_full_flow_and_reproducibility(rt, server):
     s = first["strategies"]
     assert s["large_only"]["f1"]["mean"] == 1 and s["small_only"]["f1"]["mean"] < 1
     assert s["cero"]["local_wh"]["mean"] > 0 and first["success"]["decided"]
+    # The fake small model is right on easy questions and unsure when wrong, so routing must pay off here.
+    assert first["success"]["passed"] and s["cero"]["tier_share"]["small"] > 0 and s["cero"]["escalation_rate"] > 0
     assert first["judge"]["judge_is_large_model"] and s["cero"]["relevance"]["mean"] == 4
     assert len(rt.db.rows("SELECT id FROM queries WHERE source='evaluation:test'")) == 24 * len(STRATEGIES)
     sens = ev.sensitivity(rt, log=lambda *_: None)

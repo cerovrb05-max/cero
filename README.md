@@ -6,7 +6,15 @@ CERO answers each question with the smallest language model that is good enough.
 
 Current state and real numbers: [PROGRESS.md](PROGRESS.md) and [docs/results_summary.md](docs/results_summary.md).
 
-## Set up (Windows, Python 3.11)
+## Quick start on Windows
+
+1. Install [Python 3.11](https://www.python.org/downloads/windows/).
+2. Download this repository (**Code > Download ZIP**) and unzip it, or clone it.
+3. Double-click `start_cero.bat`. The first run installs packages, downloads the data and builds the HotpotQA index. Then the website opens at http://localhost:8000.
+
+MS MARCO search and local energy need two more commands, `build-index` and `measure-local`, shown below.
+
+## Set up step by step
 
 In PowerShell, inside the project folder:
 
@@ -22,7 +30,7 @@ py -3.11 -m venv .venv
 Then open http://localhost:8000. On macOS or Linux, use `python3.11 -m venv .venv` and `.venv/bin/python` instead.
 
 - `prepare-data` downloads HotpotQA and part of MS MARCO from Hugging Face.
-- `build-index` embeds about 50,000 passages on the CPU once and saves the result.
+- `build-index` embeds about 59,000 passages on the CPU once and saves the result. It took about 20 minutes on a 4-core cloud machine. Add `--dataset hotpot` for the smaller one only.
 - `measure-local` measures local energy on **this** computer. Close other programs first. Until you run it, the site shows local energy as "not available". On Windows 11, CodeCarbon can often read the processor's own energy counters. Otherwise it estimates from CPU load, and CERO labels the result that way.
 
 Do not run CERO in Docker, because CodeCarbon then cannot see the hardware properly.

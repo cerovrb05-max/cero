@@ -189,7 +189,9 @@ class Pipeline:
                 step("retrieve", relevance=relevance, dataset=self.retriever.dataset,
                      sources=[{"title": h.title, "text": h.text, "pid": h.pid} for h in contexts])
                 if strategy.hyde:
-                    step("hyde", used=hyde_used, reason=hyde_why or "not needed: simple query and a good first search",
+                    step("hyde", used=hyde_used, reason=hyde_why or (
+                        "not needed: simple query and a good first search" if cls else
+                        "not needed: the first search looked good (complexity is unknown without a model)"),
                          unavailable=None if hyde_used or not hyde_why else "No model configured for the small slot.",
                          passage=calls[-1].text if hyde_used else None,
                          changed=hyde_used and [h.pid for h in contexts] != [h.pid for h in first_pass.hits])

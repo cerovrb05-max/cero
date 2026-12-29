@@ -106,7 +106,7 @@ def root(tmp_path, monkeypatch):
                      to_label=12, label_overlap=4, hotpot_tune_levels=["easy", "medium", "hard"])
     s["requests"].update(per_minute=10**7, backoff_start_s=0.001, backoff_max_s=0.002, max_retries=2)
     s["evaluation"]["bootstrap_samples"] = 200
-    s["tuning"].update(weight_grid=s["tuning"]["weight_grid"][:2], min_quality_grid=[0.4], confidence_quantiles=[0.0, 0.5])
+    s["tuning"].update(weight_grid=s["tuning"]["weight_grid"][:2], min_quality_grid=[0.4], confidence_quantiles=[0.0, 0.75])
     p.write_text(yaml.safe_dump(s), encoding="utf-8")
     # The real config has empty slots; make sure that is what tests start from.
     m = tmp_path / "config/models.yaml"

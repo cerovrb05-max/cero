@@ -34,6 +34,7 @@ def main(argv=None) -> int:
                                 epilog="\n".join(f"  {k:16} {v}" for k, v in COMMANDS.items()))
     p.add_argument("command", choices=COMMANDS, metavar="command")
     p.add_argument("--split", choices=["dev", "fit", "tune", "test"], default="dev")
+    p.add_argument("--dataset", choices=["hotpot", "msmarco"], help="build-index: only this one")
     p.add_argument("--limit", type=int, help="only the first N queries")
     p.add_argument("--n", type=int, default=20, help="queries in live-check")
     p.add_argument("--port", type=int, default=8000)
@@ -72,7 +73,7 @@ def run(a, rt, export_cache, import_cache) -> int:
         for k, v in data.prepare(cfg).items():
             print(f"{k}: {v}")
     elif a.command == "build-index":
-        for ds in ("hotpot", "msmarco"):
+        for ds in [a.dataset] if a.dataset else ("hotpot", "msmarco"):
             print(f"{ds}: {len(rt.retriever(ds).passages)} passages indexed")
     elif a.command == "measure-local":
         from .profiling import measure_local

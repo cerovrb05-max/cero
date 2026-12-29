@@ -53,6 +53,13 @@ def plan(rt, split: str, limit: int | None = None) -> dict:
     return {"queries": len(qs), "calls": calls, "minutes": calls / cfg["requests"]["per_minute"]}
 
 
+def announce(cfg, gw, tier: str, requests: list[tuple[list, int]], what: str, log) -> None:
+    """Says how many new API calls a step is about to make, and how long that takes at the current rate limit."""
+    new = sum(gw.cached(tier, messages, tokens) is None for messages, tokens in requests)
+    if new:
+        log(f"{what}: {new} new API calls, at least {new / cfg['requests']['per_minute']:.0f} minutes. Ctrl+C stops; it can resume.")
+
+
 def collect(rt, split: str, limit: int | None = None, log=print) -> None:
     """Resumable: anything already cached is skipped, and a stop loses at most the call in progress."""
     require_models(rt.cfg)
@@ -273,7 +280,9 @@ def judge_answers(rt, rows: list[dict], log=print) -> dict:
     gw = Gateway(cfg, rt.db, "live", on_wait=lambda why, s: log(f"  judge {why}, waiting {s:.0f} s"))
     scores, unreadable = {}, 0
     calls = []
-    for key in dict.fromkeys((r["query"], r["answer"]) for r in rows):
+    keys = list(dict.fromkeys((r["query"], r["answer"]) for r in rows))
+    announce(cfg, gw, slot.name, [(prompts.judge(*k), prompts.JUDGE_TOKENS) for k in keys], "Judging answer relevance", log)
+    for key in keys:
         call = gw.call(slot.name, prompts.judge(*key), "judge", prompts.JUDGE_TOKENS)
         calls.append(call)
         digit = next((ch for ch in call.text if ch in "12345"), None)
@@ -400,7 +409,9 @@ def hyde_retrieval(rt, split: str = "test", log=print) -> dict:
     pipe = rt.pipeline("msmarco", "live", memo={}, on_wait=lambda why, s: log(f"  {why}, waiting {s:.0f} s"))
     per = {"Hybrid": [], "Hybrid + conditional HyDE": [], "Hybrid + HyDE always": []}
     extra = {k: [] for k in per}
-    for q in data.queries(cfg, "msmarco", split):
+    qs = data.queries(cfg, "msmarco", split)
+    announce(cfg, pipe.gateway, "small", [(prompts.hyde(q["query"]), prompts.HYDE_TOKENS) for q in qs], "HyDE passages", log)
+    for q in qs:
         text, vec = q["query"], pipe.embed(q["query"])
         plain = pipe.retriever.search(text, vec, k=50)
         call = pipe.hyde_call(text)

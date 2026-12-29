@@ -16,6 +16,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup
 from pydantic import BaseModel, field_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -52,7 +53,10 @@ class Ask(BaseModel):
 
 
 def sig(v, digits: int = 3) -> str:
-    return "–" if v is None else f"{v:.{digits}g}" if abs(v) < 1000 else f"{v:,.0f}"
+    if v is None:
+        return "–"
+    v += 0.0  # turns -0.0 into 0.0
+    return f"{v:.{digits}g}" if abs(v) < 1000 else f"{v:,.0f}"
 
 
 def mwh(v) -> str:
@@ -62,7 +66,8 @@ def mwh(v) -> str:
 def ci(v, scale: float = 1.0, digits: int = 3) -> str:
     if v is None:
         return "–"
-    return f"{v['mean'] * scale:.{digits}f} ({v['lo'] * scale:.{digits}f} to {v['hi'] * scale:.{digits}f})"
+    mean, lo, hi = (f"{v[k] * scale:.{digits}f}" for k in ("mean", "lo", "hi"))
+    return Markup(f'{mean}<span class="ci">{lo} to {hi}</span>')
 
 
 def public_error(e: Exception) -> str:
@@ -77,6 +82,7 @@ def create_app(rt: Runtime | None = None) -> FastAPI:
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = Jinja2Templates(directory=HERE / "templates")
+    templates.env.policies["json.dumps_kwargs"] = {"sort_keys": False}  # keep strategies and tiers in their own order
     templates.env.filters.update(sig=sig, mwh=mwh, ci=ci)
 
     @app.middleware("http")
@@ -93,7 +99,7 @@ def create_app(rt: Runtime | None = None) -> FastAPI:
 
     @app.get("/", response_class=HTMLResponse)
     def ask_page(request: Request):
-        ready = {d: (cfg.root / f"data/processed/{d}_passages.jsonl").exists() for d in DATASETS}
+        ready = {d: any((cfg.root / "data/index").glob(f"{d}-*.npy")) for d in DATASETS}
         return page(request, "ask.html", "ask", ready=ready)
 
     @app.get("/api/sample")
