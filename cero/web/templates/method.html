@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Method and limits · CERO{% endblock %}
+{% block main %}
+<h1>Method and limits</h1>
+<p class="lead">CERO answers one question: does choosing the model size per query use less energy than always using the large model, after paying for its own overhead, without an unacceptable drop in answer quality?</p>
+<h2>What happens to a query</h2>
+<ol>
+<li><strong>Classify.</strong> Score how complex the question is and how much it needs looking up.</li>
+<li><strong>Search, only if needed.</strong> Keyword search (BM25) and meaning-based search each find 50 passages. Their rankings are merged and the best {{ cfg["retrieval"]["top_k"] }} are kept.</li>
+<li><strong>HyDE, only if needed.</strong> For complex or very short questions, or when the first search looks weak, the small model writes a passage that might answer the question, and CERO searches again with it.</li>
+<li><strong>Route.</strong> Each model size gets a score from expected quality, energy, latency and cost. The lowest score above a minimum quality wins.</li>
+<li><strong>Escalate.</strong> If the model's own token probabilities show low confidence, the next larger model answers instead. Every attempt is counted.</li>
+</ol>
+<h2>How each number is made</h2>
+<div class="scroll"><table>
+<thead><tr><th>Number</th><th>Where it comes from</th><th>Kind</th></tr></thead>
+<tbody>
+<tr><td>API energy</td><td>EcoLogits, from output tokens and model size</td><td>Always estimated</td></tr>
+<tr><td>Local energy</td><td>CodeCarbon on this computer, each stage repeated for {{ cfg["energy"]["stage_seconds"] }} seconds and divided by the number of queries</td><td>{{ label }}</td></tr>
+<tr><td>Local carbon</td><td>Local energy times {{ cfg["energy"]["local_grid"]["gco2_per_kwh"] }} g CO2e per kWh. {{ cfg["energy"]["local_grid"]["source"] }}</td><td>Calculated</td></tr>
+<tr><td>API carbon</td><td>API energy times {{ cfg["energy"]["api_grid"]["gco2_per_kwh"] }} g CO2e per kWh. {{ cfg["energy"]["api_grid"]["source"] }}. Used because the server location may be unknown</td><td>Estimated</td></tr>
+<tr><td>Hardware carbon</td><td>EcoLogits' share of making the servers, kept in its own column</td><td>Estimated</td></tr>
+<tr><td>Cost</td><td>Published price per token, with its source and date</td><td>Reference price, not paid. Actual spend is logged separately</td></tr>
+<tr><td>Confidence</td><td>Mean log-probability of the answer's tokens. Closer to 0 is more confident</td><td>Reported by the model</td></tr>
+</tbody></table></div>
+<h2>Local energy on this computer</h2>
+{% if profile %}
+<div class="scroll"><table><thead><tr><th>Stage</th><th>Energy per query</th><th>Time per query</th><th>Runs averaged</th><th>CPU energy source</th></tr></thead>
+<tbody>{% for r in profile %}<tr><td>{{ r.stage | replace("_", " ") }}</td><td class="num">{{ r.wh_per_unit | mwh }}</td><td class="num">{{ (r.s_per_unit * 1000) | sig }} ms</td><td class="num">{{ r.count }}</td><td>{{ r.cpu_label }} ({{ r.cpu_backend }})</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted small">{{ profile[0].cpu_model }}, {{ profile[0].os }}, CodeCarbon {{ profile[0].codecarbon_version }}. This is the power of the whole computer during the test, idle power included. RAM power is always an estimate.</p>
+{% else %}<div class="empty"><h3>Not measured on this computer yet</h3><p>Close other programs and run <code>python -m cero measure-local</code>. Until then, local energy shows as not available.</p></div>{% endif %}
+<h2>Models</h2>
+<div class="scroll"><table><thead><tr><th>Slot</th><th>Model</th><th>Parameters (billions)</th><th>Runs on</th></tr></thead><tbody>
+{% for name, slot in cfg.slots.items() %}<tr><td>{{ name }}</td><td>{{ slot.model_id or "No model configured" }}</td><td class="num">{{ slot.params_total_b or "–" }}</td><td>{{ slot.runs_on if slot.filled else "–" }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Limits</h2>
+<ul>
+<li>API energy is an estimate. It ignores input tokens, so long retrieved passages look free although they are not.</li>
+<li>EcoLogits assumes a GPU type, precision and batch size that may not match the provider's servers.</li>
+<li>The server location may be unknown, so API carbon assumes a world average.</li>
+<li>Latency can come from shared servers and is noisy. Waiting for a rate limit is not counted.</li>
+<li>Costs may be reference prices that nobody paid.</li>
+<li>Search scores come from a small subset of passages, so they are easier than public leaderboards.</li>
+<li>All official HotpotQA test questions are marked "hard", so easy questions are missing from the test.</li>
+{% if cfg.judge_is_large %}<li>No separate judge model is set, so the large model grades answer relevance, including its own answers.</li>{% endif %}
+</ul>
+<h2>Data</h2>
+{% if splits.hotpot and splits.msmarco %}
+<div class="scroll"><table><thead><tr><th>Dataset</th><th>Dev questions</th><th>Test questions</th><th>Passages</th></tr></thead><tbody>
+{% for key, d in splits.items() %}<tr><td>{{ d.dataset }}</td><td class="num">{{ (d.ids.fit | default([]) | length) + (d.ids.tune | default([]) | length) + (d.ids.dev | default([]) | length) }}</td><td class="num">{{ d.ids.test | length }}</td><td class="num">{{ "{:,}".format(d.passages) }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p>Hand labels: {{ labels.done }} of {{ labels.total }} questions done.{% if not labels.complete %} Accuracy against hand labels is not reported until they are finished.{% endif %}</p>
+{% else %}<div class="empty"><h3>Not downloaded yet</h3><p>Run <code>python -m cero prepare-data</code>.</p></div>{% endif %}
+{% endblock %}

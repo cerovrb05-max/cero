@@ -1,0 +1,14 @@
+{% macro no_model(what) %}
+<div class="empty">
+  <h3>No model configured</h3>
+  <p>{{ what }}</p>
+  <p>Empty slots: {{ missing | join(", ") }}. Fill them in <code>config/models.yaml</code>; the steps are in <code>docs/adding_models.md</code>.</p>
+</div>
+{% endmacro %}
+{% macro not_run(what, command) %}
+<div class="empty">
+  <h3>Not run yet</h3>
+  <p>{{ what }}</p>
+  <p>Run <code>{{ command }}</code>.</p>
+</div>
+{% endmacro %}

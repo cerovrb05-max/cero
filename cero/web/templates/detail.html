@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Query {{ row.id }} · CERO{% endblock %}
+{% block main %}
+<p><a href="/log">Back to the log</a></p>
+<h1 class="question">{{ row.query }}</h1>
+{% if row.status == "no_model" %}<p class="lead">No model configured, so there is no answer.</p>{% else %}<p class="answer">{{ row.answer }}</p>{% endif %}
+<p class="muted">{{ row.created_at }} · {{ row.source }} · {{ strategy_names.get(row.strategy, row.strategy) }} · {{ datasets.get(row.dataset, row.dataset) }}{% if row.f1 is not none %} · F1 {{ "%.2f" | format(row.f1) }}, exact match {{ "yes" if row.em else "no" }}{% endif %}{% if row.relevance is not none %} · relevance {{ row.relevance | sig }} of 5{% endif %}</p>
+<div id="steps" class="steps"></div>
+<h2>Model calls</h2>
+{% if calls %}
+<div class="scroll"><table>
+<thead><tr><th>Purpose</th><th>Tier</th><th>Model</th><th>Tokens in</th><th>Tokens out</th><th>Latency</th><th>API energy (estimated)</th><th>Local energy</th><th>Reference price</th><th>Actually paid</th><th>From cache</th></tr></thead>
+<tbody>{% for c in calls %}<tr><td>{{ c.purpose }}</td><td>{{ c.tier }}</td><td>{{ c.model_id }}</td><td class="num">{{ c.input_tokens }}</td><td class="num">{{ c.output_tokens }}</td><td class="num">{{ c.latency_s | sig }} s</td><td class="num">{{ c.api_wh | mwh if c.runs_on == "api" else "runs locally" }}</td><td class="num">{{ c.local_wh | mwh if c.runs_on == "local" else "hosted" }}</td><td class="num">{{ c.ref_cost | sig }}</td><td class="num">{{ c.actual_cost | sig }}</td><td>{{ "yes" if c.from_cache else "no" }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p class="muted">This query made no model calls.</p>{% endif %}
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="trace">{{ trace | tojson }}</script>
+<script src="/static/trace.js"></script><script src="/static/detail.js"></script>
+{% endblock %}

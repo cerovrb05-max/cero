@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Query log · CERO{% endblock %}
+{% macro opt(value, text, current) %}<option value="{{ value }}"{% if value == current %} selected{% endif %}>{{ text }}</option>{% endmacro %}
+{% macro query_string(page) %}q={{ f.q | urlencode }}&amp;status={{ f.status | urlencode }}&amp;tier={{ f.tier | urlencode }}&amp;source={{ f.source | urlencode }}&amp;p={{ page }}{% endmacro %}
+{% block main %}
+<h1>Query log</h1>
+<form class="filters" method="get" action="/log">
+  <div><label for="q">Search</label><input id="q" name="q" type="search" value="{{ f.q }}" placeholder="Words in the question or answer"></div>
+  <div><label for="status">Status</label><select id="status" name="status">{{ opt("", "Any", f.status) }}{{ opt("ok", "Answered", f.status) }}{{ opt("no_model", "No model configured", f.status) }}</select></div>
+  <div><label for="tier">Final model</label><select id="tier" name="tier">{{ opt("", "Any", f.tier) }}{% for t in tiers %}{{ opt(t, t | capitalize, f.tier) }}{% endfor %}</select></div>
+  <div><label for="source">Source</label><select id="source" name="source">{{ opt("", "Any", f.source) }}{{ opt("website", "Website", f.source) }}{{ opt("evaluation", "Evaluation", f.source) }}{{ opt("live check", "Live check", f.source) }}</select></div>
+  <button type="submit">Filter</button>
+  <a class="button quiet" href="/log.csv?{{ query_string(1) }}">Export CSV</a>
+</form>
+<p class="muted">{{ total }} {{ "query" if total == 1 else "queries" }}</p>
+{% if rows %}
+<div class="scroll"><table>
+<thead><tr><th>Question</th><th>Answer</th><th>Path</th><th>Confidence</th><th>Local energy</th><th>API energy (estimated)</th><th>Time (UTC)</th></tr></thead>
+<tbody>
+{% for r in rows %}
+<tr>
+  <td class="wide"><a href="/log/{{ r.id }}">{{ r.query }}</a></td>
+  <td>{% if r.status == "no_model" %}<span class="muted">No model configured</span>{% else %}{{ r.answer }}{% endif %}</td>
+  <td>{{ "searched" if r.retrieved else "no search" }}{% if r.hyde %}, HyDE{% endif %}{% if r.tier_final %}, {{ r.tier_first }}{% if r.escalations %} to {{ r.tier_final }}{% endif %}{% endif %}</td>
+  <td class="num">{{ r.confidence | sig }}</td>
+  <td class="num">{{ r.local_wh | mwh }}</td>
+  <td class="num">{% if r.status == "ok" %}{{ r.api_wh | mwh }}{% else %}no calls{% endif %}</td>
+  <td class="nowrap">{{ r.created_at | replace("T", " ") | replace("Z", "") }}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% if pages > 1 %}<nav class="pager" aria-label="Pages">
+{% if p > 1 %}<a href="/log?{{ query_string(p - 1) }}">Newer</a>{% endif %}
+<span>Page {{ p }} of {{ pages }}</span>
+{% if p < pages %}<a href="/log?{{ query_string(p + 1) }}">Older</a>{% endif %}
+</nav>{% endif %}
+{% else %}
+<div class="empty"><h3>Nothing here</h3><p>{% if f.q or f.status or f.tier or f.source %}No query matches these filters. <a href="/log">Clear them</a>.{% else %}Questions you <a href="/">ask</a> and evaluation runs show up here.{% endif %}</p></div>
+{% endif %}
+{% endblock %}

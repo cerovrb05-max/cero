@@ -1,0 +1,84 @@
+seed: 42
+
+data:
+  hotpot_dev: 400            # from the official training set; first half "fit", second half "tune"
+  hotpot_test: 500           # from the official labelled validation set
+  hotpot_tune_levels: [hard] # the official validation set is all "hard", so tune on hard questions too
+  msmarco_dev: 300
+  msmarco_test: 500
+  msmarco_corpus_size: 50000 # passages; always includes every candidate passage of the chosen queries
+  to_label: 200
+  label_overlap: 50          # rows that two people label, to measure agreement
+
+retrieval:
+  embedding_model: BAAI/bge-small-en-v1.5
+  # Instruction the model card gives for queries. Passages get none.
+  query_instruction: "Represent this sentence for searching relevant passages: "
+  bm25_top: 50
+  dense_top: 50
+  rrf_k: 60
+  top_k: 5
+  title_filter: false        # see docs/results_summary.md for the dev comparison behind this
+
+hyde:                        # starting values; tuned on dev in Part B
+  min_complexity: 0.67
+  min_relevance: 0.60        # first-pass best cosine similarity below this triggers HyDE
+  short_query_words: 3       # queries this short count as ambiguous
+
+classifier:
+  use: auto                  # a (local), b (small model), or auto = the choice frozen in artifacts/tuned.json
+  bucket_edges: [0.33, 0.67]
+  retrieval_threshold: 0.5
+
+static_routing:              # fixed cut-offs on complexity: below first = small, below second = medium
+  cutoffs: [0.33, 0.67]
+
+router:                      # starting values; tuned on dev in Part B
+  weights: {quality: 0.6, energy: 0.3, latency: 0.05, cost: 0.05}
+  min_quality: 0.4
+
+confidence:                  # mean log-probability thresholds; tuned on dev in Part B
+  small: -0.35
+  medium: -0.35
+
+answer:
+  max_tokens: 48
+  correct_f1: 0.8            # an answer counts as correct at or above this F1 (exact match is 1.0)
+
+tuning:
+  weight_grid:
+    - {quality: 0.9, energy: 0.1, latency: 0.0, cost: 0.0}
+    - {quality: 0.7, energy: 0.3, latency: 0.0, cost: 0.0}
+    - {quality: 0.6, energy: 0.3, latency: 0.05, cost: 0.05}
+    - {quality: 0.5, energy: 0.5, latency: 0.0, cost: 0.0}
+    - {quality: 0.3, energy: 0.7, latency: 0.0, cost: 0.0}
+  min_quality_grid: [0.2, 0.4, 0.6]
+  confidence_quantiles: [0.0, 0.25, 0.5, 0.75]   # of dev confidence; 0.0 means "almost never escalate"
+
+evaluation:
+  f1_margin: 0.03            # suggested by Claude; confirm with your guide before the test run
+  bootstrap_samples: 2000
+  energy_scales: [0.5, 1.0, 1.5]
+
+requests:
+  per_minute: 20
+  timeout_s: 90
+  max_retries: 6
+  backoff_start_s: 5
+  backoff_max_s: 120
+
+budget:
+  allow_paid_calls: false    # never set to true without the team agreeing to spend money
+
+energy:
+  sample_seconds: 5          # CodeCarbon sampling interval while profiling a local stage
+  stage_seconds: 30          # run each local stage at least this long
+  pue: 1.2                   # assumed data-centre overhead for API energy
+  local_grid:                # electricity where our laptop is
+    zone: IND
+    gco2_per_kwh: 670.13
+    source: "CodeCarbon 3.3.3 global_energy_mix.json, India (also the IND value in EcoLogits 0.12.0)"
+  api_grid:                  # we may not know where the provider's servers are, so assume the world average
+    zone: WOR
+    gco2_per_kwh: 458.29
+    source: "EcoLogits 0.12.0 electricity_mixes.json, WOR (world average)"

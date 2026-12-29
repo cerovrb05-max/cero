@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% import "_empty.html" as e with context %}
+{% block title %}Comparison · CERO{% endblock %}
+{% block main %}
+<h1>Comparison</h1>
+<h2>Routing strategies on HotpotQA</h2>
+{% if ev %}
+<p>{{ ev.queries }} held-out test questions. Small: {{ ev.models.small }}, medium: {{ ev.models.medium }}, large: {{ ev.models.large }}. Ranges are 95% confidence intervals.</p>
+{% set s = ev.success %}
+<div class="verdict">
+{% if not s.decided %}<h3>Success test undecided</h3><p>{{ s.reason }}</p>
+{% else %}<h3>{{ "CERO passes the success test" if s.passed else "CERO does not pass the success test" }}</h3>
+<ul class="checks">
+<li>{{ "Yes" if s.checks.api_energy_lower else "No" }}: API energy is lower than large only ({{ s.api_saving_wh | mwh }} saved per query, {{ "a real difference" if s.saving_is_statistically_real else "but the interval includes zero" }}).</li>
+<li>{{ "Yes" if s.checks.saving_beats_extra_local_energy else "No" }}: that saving is bigger than the extra local energy ({{ s.extra_local_wh | mwh }}).</li>
+<li>{{ "Yes" if s.checks.f1_within_margin else "No" }}: F1 drops by at most {{ "%.0f" | format(s.margin * 100) }} points (worst case in the interval: {{ "%+.1f" | format(s.f1_worst_case_change * 100) }}).</li>
+</ul>{% endif %}
+</div>
+<div class="charts">
+  <figure><figcaption>Answer quality (F1)</figcaption><div class="plot"><canvas id="c-f1" role="img" aria-label="F1 per strategy, values in the table below"></canvas></div></figure>
+  <figure><figcaption>API energy per query, mWh, estimated</figcaption><div class="plot"><canvas id="c-api" role="img" aria-label="API energy per strategy, values in the table below"></canvas></div></figure>
+  <figure><figcaption>Local energy per query, mWh</figcaption><div class="plot"><canvas id="c-local" role="img" aria-label="Local energy per strategy, values in the table below"></canvas></div><p class="muted small">{{ ev.local_label }}</p></figure>
+  <figure><figcaption>Which model gave the final answer</figcaption><div class="plot"><canvas id="c-tiers" role="img" aria-label="Share of queries per tier, values in the table below"></canvas></div></figure>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Strategy</th><th>F1</th><th>Exact match</th><th>Relevance (1 to 5)</th><th>API energy, mWh (estimated)</th><th>Local energy, mWh</th><th>Carbon, mg CO2e</th><th>Carbon saved vs large only, mg</th><th>Latency mean / p95, s</th><th>Reference price, not paid</th><th>Escalated</th><th>Small / medium / large</th></tr></thead>
+<tbody>{% for name, x in ev.strategies.items() %}<tr{% if name == "cero" %} class="hl"{% endif %}>
+<th scope="row"><span title="{{ name }}">{{ strategy_names.get(name, name) }}</span></th><td class="num">{{ x.f1 | ci }}</td><td class="num">{{ x.em | ci }}</td><td class="num">{{ x.relevance | ci(1, 2) }}</td><td class="num">{{ x.api_wh | ci(1000) }}</td><td class="num">{{ x.local_wh | ci(1000, 4) }}</td><td class="num">{{ (x.gco2 * 1000) | sig if x.gco2 is not none else "–" }}</td><td class="num">{{ (x.gco2_saved_vs_large * 1000) | sig if x.gco2_saved_vs_large is not none else "–" }}</td><td class="num">{{ x.latency_mean_s | sig }} / {{ x.latency_p95_s | sig }}</td><td class="num">{{ x.ref_cost | sig }}</td><td class="num">{{ "%.0f%%" | format(x.escalation_rate * 100) }}</td><td class="num">{% for t in ["small", "medium", "large"] %}{{ "%.0f%%" | format(x.tier_share[t] * 100) }}{% if not loop.last %} / {% endif %}{% endfor %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% elif missing %}
+{{ e.no_model("Large only, medium only, small only, static routing and CERO are compared here after the models have been run on the test questions.") }}
+{% else %}
+{{ e.not_run("The strategies are compared here after dev tuning and the test run.", "python -m cero evaluate") }}
+{% endif %}
+
+<h2>Search methods</h2>
+{% if retrieval %}
+<p>These results need no language model. They come from the {{ retrieval.split }} questions. Ranges are 95% confidence intervals.</p>
+{% for ds, d in retrieval.datasets.items() %}
+<h3>{{ datasets[ds] }}</h3>
+<p class="muted">{{ d.queries }} questions, {{ "{:,}".format(d.passages) }} passages.{% if ds == "msmarco" %} This is a small subset, so scores are easier than, and not comparable with, public leaderboards.{% endif %}</p>
+<figure><figcaption>{{ d.main_metric }}</figcaption><div class="plot short"><canvas id="r-{{ ds }}" role="img" aria-label="{{ d.main_metric }} per search method, values in the table below"></canvas></div></figure>
+<div class="scroll"><table>
+<thead><tr><th>Method</th>{% for m in (d.methods.values() | first).metrics %}<th>{{ m }}</th>{% endfor %}<th>{{ d.main_metric }} against hybrid</th><th>Local energy per query</th></tr></thead>
+<tbody>{% for name, m in d.methods.items() %}<tr><th scope="row">{{ name }}</th>{% for v in m.metrics.values() %}<td class="num">{{ v | ci }}</td>{% endfor %}<td class="num">{% if m.vs_hybrid %}{{ "%+.3f" | format(m.vs_hybrid.mean) }}, {{ "real difference" if m.vs_hybrid.real else "no clear difference" }}{% else %}–{% endif %}</td><td class="num">{{ m.local_wh_per_query | mwh }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endfor %}
+<p class="muted small">Local energy: {{ retrieval.energy_label }}.{% if retrieval.machine %} Machine: {{ retrieval.machine.cpu }}, {{ retrieval.machine.os }}.{% endif %}</p>
+{% else %}
+{{ e.not_run("BM25, dense and hybrid search are compared here.", "python -m cero eval-retrieval") }}
+{% endif %}
+
+<h3>Does HyDE help search?</h3>
+{% if hyde %}
+<div class="scroll"><table><thead><tr><th>Method</th>{% for m in (hyde.methods.values() | first).metrics %}<th>{{ m }}</th>{% endfor %}<th>nDCG@10 against hybrid</th><th>Extra API energy (estimated)</th></tr></thead>
+<tbody>{% for name, m in hyde.methods.items() %}<tr><th scope="row">{{ name }}</th>{% for v in m.metrics.values() %}<td class="num">{{ v | ci }}</td>{% endfor %}<td class="num">{{ "%+.3f" | format(m.vs_hybrid.mean) }}, {{ "real difference" if m.vs_hybrid.real else "no clear difference" }}</td><td class="num">{{ m.hyde_api_wh | mwh }}</td></tr>{% endfor %}</tbody></table></div>
+{% elif missing %}{{ e.no_model("HyDE asks the small model to write a passage first, so this comparison needs the small slot.") }}
+{% else %}{{ e.not_run("Hybrid search with and without HyDE.", "python -m cero hyde-retrieval") }}{% endif %}
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="chart-data">{{ {"ev": ev, "retrieval": retrieval, "names": strategy_names} | tojson }}</script>
+<script src="/static/vendor/chart.umd.min.js"></script><script src="/static/charts.js"></script><script src="/static/compare.js"></script>
+{% endblock %}

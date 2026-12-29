@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Ask · CERO{% endblock %}
+{% block main %}
+<h1>Ask a question</h1>
+<p class="lead">CERO decides whether to look things up and which model size is good enough, then shows what that cost in energy.</p>
+{% if missing %}
+<p class="note"><strong>No model configured</strong> for {{ missing | join(", ") }}. Search works now. Answers start once the slots in <code>config/models.yaml</code> are filled.</p>
+{% endif %}
+<form id="ask" class="ask">
+  <label for="query">Question</label>
+  <textarea id="query" name="query" rows="2" maxlength="1000" required placeholder="Type a question"></textarea>
+  <div class="row">
+    <label for="dataset">Search in</label>
+    <select id="dataset" name="dataset">
+      {% for key, name in datasets.items() %}<option value="{{ key }}"{% if not ready[key] %} disabled{% endif %}>{{ name }}{% if not ready[key] %} (not downloaded){% endif %}</option>{% endfor %}
+    </select>
+    <button type="button" class="quiet" id="sample">Use a dataset question</button>
+    <button type="submit" id="go">Ask</button>
+  </div>
+</form>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+<section id="result" hidden>
+  <div id="steps" class="steps"></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/trace.js"></script><script src="/static/ask.js"></script>{% endblock %}

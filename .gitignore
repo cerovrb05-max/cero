@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.env
+data/raw/
+data/processed/
+data/index/
+data/*.db*
+data/mlflow*
+mlruns/
+mlartifacts/
+.pytest_cache/
+emissions*.csv
+# The synopsis names the team and has student numbers, and this repository is public. Keep it out of git.
+docs/report.pdf

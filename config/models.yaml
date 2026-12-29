@@ -1,0 +1,51 @@
+# The three model slots, plus an optional judge. Leave model_id empty to keep a slot switched off.
+# Step-by-step help: docs/adding_models.md. After any edit run:  python -m cero check-models
+#
+# What each field means
+#   provider       which adapter to use. "openai_compatible" works with any server that offers
+#                  POST {base_url}/chat/completions (many hosted and local servers do)
+#   base_url       server address up to and including /v1
+#   model_id       exact model name the server expects
+#   api_key_env    NAME of the variable in .env that holds the key (never the key itself). Empty = no key
+#   runs_on        "api" (energy estimated by EcoLogits) or "local" (this machine, energy from CodeCarbon)
+#   params_total_b total parameters, in billions
+#   params_active_b parameters used per token, in billions (same as total unless mixture-of-experts)
+#   params_source  link to where the parameter counts are published
+#   price          published price per million tokens; source and date are required if a price is given
+#     paid         true only if this account is really charged. Paid calls stay blocked until
+#                  budget.allow_paid_calls is true in settings.yaml
+#   generation     settings sent with every call. "extra" is merged into the request body as it is,
+#                  for example to turn hidden reasoning off in the way your provider documents
+
+slots:
+  small: &empty
+    provider: openai_compatible
+    base_url:
+    model_id:
+    api_key_env: CERO_API_KEY
+    runs_on: api
+    params_total_b:
+    params_active_b:
+    params_source:
+    price:
+      input_per_million:
+      output_per_million:
+      currency: USD
+      source:
+      date:
+      paid: false
+    generation:
+      temperature: 0
+      extra: {}
+
+  medium:
+    <<: *empty
+
+  large:
+    <<: *empty
+
+  # Optional. Grades answer relevance. Best from a different model family than the large slot.
+  # If empty, the large model is used and the bias is reported as a limitation.
+  judge:
+    <<: *empty
+    api_key_env: CERO_JUDGE_API_KEY

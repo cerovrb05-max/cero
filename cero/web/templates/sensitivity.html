@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "_empty.html" as e with context %}
+{% block title %}Sensitivity · CERO{% endblock %}
+{% block main %}
+<h1>Sensitivity</h1>
+<p class="lead">API energy is an estimate, so this page asks: would the conclusion change if the estimate or the router's priorities were different?</p>
+{% if s %}
+<h2>If the energy estimates are wrong</h2>
+<p>Each tier's estimate is scaled by 0.5, 1 and 1.5 on its own. CERO passes the success test in <strong>{{ s.holds_in }} of {{ s.of }}</strong> combinations.</p>
+{% for large in [0.5, 1.0, 1.5] %}
+<h3>Large model at {{ large }}x</h3>
+<div class="scroll"><table class="grid">
+<thead><tr><th>Small ↓ / medium →</th>{% for m in [0.5, 1.0, 1.5] %}<th>{{ m }}x</th>{% endfor %}</tr></thead>
+<tbody>{% for sm in [0.5, 1.0, 1.5] %}<tr><th scope="row">{{ sm }}x</th>{% for m in [0.5, 1.0, 1.5] %}{% for c in s.energy_scales if c.small == sm and c.medium == m and c.large == large %}<td class="{{ "pass" if c.passed else "fail" }}"><strong>{{ "✓ Passes" if c.passed else "✕ Fails" }}</strong><br>{{ "%+.0f%%" | format(-c.saving_share * 100) }} API energy, F1 {{ "%.3f" | format(c.f1) }}</td>{% endfor %}{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+{% endfor %}
+<h2>If the router's priorities change</h2>
+<figure><figcaption>Quality against estimated API energy, one point per weight setting</figcaption><div class="plot"><canvas id="c-weights" role="img" aria-label="F1 against API energy per weight setting, values in the table below"></canvas></div></figure>
+<div class="scroll"><table>
+<thead><tr><th>Setting</th><th>Quality</th><th>Energy</th><th>Latency</th><th>Cost</th><th>F1</th><th>API energy, mWh (estimated)</th><th>Small / medium / large</th></tr></thead>
+<tbody>{% for w in s.weights %}<tr{% if w.chosen %} class="hl"{% endif %}><th scope="row">{{ loop.index }}{% if w.chosen %} (used by CERO){% endif %}</th>{% for k in ["quality", "energy", "latency", "cost"] %}<td class="num">{{ w.weights[k] }}</td>{% endfor %}<td class="num">{{ w.f1 | ci }}</td><td class="num">{{ w.api_wh | ci(1000) }}</td><td class="num">{% for t in ["small", "medium", "large"] %}{{ "%.0f%%" | format(w.tier_share[t] * 100) }}{% if not loop.last %} / {% endif %}{% endfor %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% elif missing %}
+{{ e.no_model("The weight settings and the 27 energy-scaling combinations are replayed from model answers, so they appear after the test run.") }}
+{% else %}
+{{ e.not_run("Needs the finished test run.", "python -m cero sensitivity") }}
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if s %}<script type="application/json" id="chart-data">{{ s | tojson }}</script>
+<script src="/static/vendor/chart.umd.min.js"></script><script src="/static/charts.js"></script><script src="/static/sensitivity.js"></script>{% endif %}
+{% endblock %}
