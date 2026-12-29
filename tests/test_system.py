@@ -155,6 +155,15 @@ def test_unmeasured_local_energy_is_missing_not_zero(empty_rt):
         Gateway(empty_rt.cfg, empty_rt.db).call("small", MSG, "answer", 9)
 
 
+def test_codecarbon_measurement_runs_and_is_labelled(rt):
+    from cero.energy import LocalProfile, measure_stage
+    rt.cfg.settings["energy"].update(sample_seconds=1, stage_seconds=2)
+    row = measure_stage(rt.cfg, rt.db, "bm25_search", lambda: sum(range(10**5)) and 1)
+    assert row["wh_per_unit"] > 0 and row["count"] > 1
+    assert ("measured" in row["cpu_label"]) == (row["cpu_backend"] in ("intel_rapl", "windows_emi", "intel_power_gadget"))
+    assert LocalProfile(rt.db).stages["bm25_search"]["count"] == row["count"]
+
+
 # ---------- Part B from start to finish ----------
 def collected(rt):
     ev.collect(rt, "dev", log=lambda *_: None)

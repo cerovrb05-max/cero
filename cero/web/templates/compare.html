@@ -45,7 +45,7 @@
 <tbody>{% for name, m in d.methods.items() %}<tr><th scope="row">{{ name }}</th>{% for v in m.metrics.values() %}<td class="num">{{ v | ci }}</td>{% endfor %}<td class="num">{% if m.vs_hybrid %}{{ "%+.3f" | format(m.vs_hybrid.mean) }}, {{ "real difference" if m.vs_hybrid.real else "no clear difference" }}{% else %}–{% endif %}</td><td class="num">{{ m.local_wh_per_query | mwh }}</td></tr>{% endfor %}</tbody>
 </table></div>
 {% endfor %}
-<p class="muted small">Local energy: {{ retrieval.energy_label }}.{% if retrieval.machine %} Machine: {{ retrieval.machine.cpu }}, {{ retrieval.machine.os }}.{% endif %}</p>
+<p class="muted small">Local energy: {{ retrieval.energy_label }}.{% if retrieval.machine %} Measured on: {{ retrieval.machine.cpu }}, {{ retrieval.machine.os }}. If that is not this computer, run <code>measure-local</code> and <code>eval-retrieval</code> here to replace it.{% endif %}</p>
 {% else %}
 {{ e.not_run("BM25, dense and hybrid search are compared here.", "python -m cero eval-retrieval") }}
 {% endif %}

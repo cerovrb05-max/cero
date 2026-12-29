@@ -81,7 +81,7 @@ def measure_stage(cfg: Config, db: DB, stage: str, fn, unit: str = "query") -> d
     fn()  # warm up, so model loading and first-call costs are not counted
     tracker = OfflineEmissionsTracker(
         country_iso_code=e["local_grid"]["zone"], measure_power_secs=e["sample_seconds"], tracking_mode="machine",
-        save_to_file=False, log_level="error", allow_multiple_runs=True)
+        output_methods=[], log_level="error", allow_multiple_runs=True)
     tracker.start()
     count, t0 = 0, time.perf_counter()
     try:
