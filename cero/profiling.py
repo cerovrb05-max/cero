@@ -44,7 +44,8 @@ def measure_local(rt, log=print) -> list[dict]:
     for name, fn in stages.items():
         row = measure_stage(cfg, db, name, fn)
         log(f"{name:17} {row['wh_per_unit'] * 1000:9.5f} mWh  {row['s_per_unit'] * 1000:8.2f} ms  per query over "
-            f"{row['count']} runs, CPU {row['cpu_label']} [{row['cpu_backend']}]")
+            f"{row['count']} runs, CPU {row['cpu_label']} [{row['cpu_backend']}]"
+            + (f", graphics card {row['gpu_wh'] / total:.0%} of it" if (total := row["wh_per_unit"] * row["count"]) and row["gpu_wh"] else ""))
         out.append(row)
 
     # Models on this machine: energy per output token, from fresh calls to a sample of dev questions.

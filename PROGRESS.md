@@ -6,6 +6,7 @@
 - On the team's laptop, small, medium and large all answer with log-probabilities in under a second. The judge is not tested yet.
 - GLM-5.3-Flash was the first large model but timed out. `find-large` tried five; only Nemotron 3 Ultra answered, so it now fills the slot.
 - `check-models` says what it waits for and gives up after two tries.
+- Local energy: CodeCarbon also counts a readable graphics card. It stays in the total, and the label, `measure-local` and the docs now say so.
 - The nine ideas discussed on this day (monitor page, energy modes and others) were declined. Nothing from them was built.
 
 **Next**: run `check-models` once more (judge), then Part B.

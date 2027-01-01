@@ -115,7 +115,9 @@ class LocalProfile:
             return "not measured on this machine yet"
         labels = {r["cpu_label"] for r in self.stages.values()}
         cpu = MEASURED if labels == {MEASURED} else ESTIMATED
-        return f"CPU {cpu}, RAM estimated; batch average per query"
+        # CodeCarbon adds the graphics card whenever it can read one, even if the stage runs on the CPU.
+        gpu = ", graphics card included" if any(r["gpu_wh"] for r in self.stages.values()) else ""
+        return f"CPU {cpu}, RAM estimated{gpu}; batch average per query"
 
     def total(self, stages: list[str]) -> tuple[float | None, float | None]:
         """(Wh, seconds) for the stages one query used. None if any of them has not been measured."""

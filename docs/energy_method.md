@@ -19,6 +19,7 @@ CodeCarbon 3.3.3 samples power, by default every 15 seconds. One search takes mi
 - **CPU:** "measured" only if CodeCarbon reads hardware counters (`intel_rapl`, `windows_emi` or `intel_power_gadget`). Otherwise "estimated from CPU load". The backend is stored with every value.
 - **RAM:** always CodeCarbon's own estimate.
 - It covers the whole computer, idle power included, so close other programs.
+- **Graphics card:** if CodeCarbon can read one (NVIDIA cards), its power is in the total, although CERO's own stages run on the CPU only. So on such a laptop local energy includes an idle card. We keep it, because leaving it out would make CERO look better. `measure-local` prints its share, the label says "graphics card included", and `gpu_wh` is stored separately.
 - It never runs while waiting for an API.
 - Values belong to one computer. CERO does not show another computer's values as its own.
 

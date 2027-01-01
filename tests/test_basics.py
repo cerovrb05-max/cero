@@ -136,3 +136,12 @@ def test_thinking_tokens_do_not_count_as_confidence():
     toks = [{"token": t, "logprob": p} for t, p in (("Hmm", -3.0), ("</think>", -1.0), ("Paris", -0.1))]
     assert [t["token"] for t in _answer_tokens(toks)] == ["Paris"]
     assert _answer_tokens(toks[2:]) == toks[2:] and _answer_tokens(None) == []
+
+
+def test_local_energy_label_names_the_graphics_card():
+    from cero.energy import MEASURED, LocalProfile
+    p = LocalProfile.__new__(LocalProfile)
+    p.stages = {"bm25_search": {"cpu_label": MEASURED, "gpu_wh": 0.0}}
+    assert "graphics card" not in p.label()
+    p.stages["dense_search"] = {"cpu_label": MEASURED, "gpu_wh": 0.02}
+    assert "graphics card included" in p.label()
