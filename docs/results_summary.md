@@ -1,6 +1,31 @@
 # Results so far
 
-Only real runs are listed here. **No language model has been used yet**, so there are no answer-quality, routing or API-energy results.
+Only real runs are listed here. Answer, routing and API-energy results so far come from **practice (dev) questions only**. They are not final results: the test questions have not been used.
+
+## Models on practice questions (1 January 2027)
+
+400 HotpotQA questions, answers collected on the team's laptop. F1 is the average over all 400.
+
+| Model | F1 with search | F1 without search | Estimated API energy per answer with search |
+|---|---|---|---|
+| Small (Nemotron 3.5 Lightning) | 0.855 | 0.562 | 0.38 mWh |
+| Medium (Nemotron 3.5 Super VL) | 0.769 | 0.543 | 1.63 mWh |
+| Large (Nemotron 3 Ultra) | 0.915 | 0.656 | 21.52 mWh |
+
+- **Medium is worse than small** (-0.086, interval -0.118 to -0.054) and costs more.
+- **Searching matters a lot** for every model.
+
+## Tuning on practice questions
+
+200 questions. Energy is measured laptop energy plus estimated API energy, added only to compare settings. This run used the team's stored answers and laptop energy, replayed on a cloud machine. The laptop's own `tune` run is the one to report.
+
+| Setting | F1 | Worst case against large | Energy per question | Saving |
+|---|---|---|---|---|
+| Large only | 0.934 | | 22.27 mWh | |
+| First tuning | 0.912 | -0.044 (over the 0.030 limit) | 14.62 mWh | 34% |
+| Current tuning | 0.921 | -0.028 | 10.88 mWh | 51% |
+
+Why we changed it: doubtful questions passed through the weaker medium model, skipping the search hurt answers, the small model's own rating of each question cost about 1.5 mWh, and only five confidence cut-offs were tried. The change was made before freezing and without test data.
 
 ## Search on dev questions (29 December 2026)
 

@@ -9,7 +9,14 @@
 - Local energy: CodeCarbon also counts a readable graphics card. It stays in the total, and the label, `measure-local` and the docs now say so.
 - The nine ideas discussed on this day (monitor page, energy modes and others) were declined. Nothing from them was built.
 
-**Next**: run `check-models` once more (judge), then Part B.
+## Part B started, 1 January 2027
+
+- All four models pass `check-models` on the laptop. 400 practice questions collected, laptop energy measured (hardware counters).
+- The first tuning saved 34% and would probably have failed the quality rule. With the team's yes, five things changed: always search is now an option, a model worse than a cheaper one is left out, each classifier has its own routing table, 20 confidence cut-offs, and tuning uses the strict quality rule of the final test. Replayed on the same answers: 51%.
+- Losses, plainly: medium answers worse than small, skipping the search does not pay, HyDE does not pay, and complexity ratings are weak.
+- The team's guide accepts an F1 drop of up to 3 points.
+
+**Next**: `train` and `tune` again on the laptop, `freeze`, commit, then the test questions.
 
 ## Part A, 29 December 2026: finished
 

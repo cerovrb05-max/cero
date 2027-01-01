@@ -181,6 +181,17 @@ def test_codecarbon_measurement_runs_and_is_labelled(rt):
     assert LocalProfile(rt.db).stages["bm25_search"]["count"] == row["count"]
 
 
+def test_unused_tier_is_skipped_and_search_can_be_forced(rt, server):
+    class NoMedium(FixedRouter):
+        tiers = ("small", "large")
+    hard = "What hard colour is Towntr2?"
+    out = rt.pipeline(params=params(rt), router=NoMedium("small")).run(hard, STRATEGIES["cero"])
+    assert out.row["tier_final"] == "large" and out.row["escalations"] == 1
+    easy = "What easy colour is it now?"
+    assert not rt.pipeline(params=params(rt), router=FixedRouter("small")).run(easy, STRATEGIES["cero"]).row["retrieved"]
+    assert rt.pipeline(params=params(rt, always_search=True), router=FixedRouter("small")).run(easy, STRATEGIES["cero"]).row["retrieved"]
+
+
 # ---------- Part B from start to finish ----------
 def collected(rt):
     ev.collect(rt, "dev", log=lambda *_: None)
@@ -206,8 +217,8 @@ def test_full_flow_and_reproducibility(rt, server):
     s = first["strategies"]
     assert s["large_only"]["f1"]["mean"] == 1 and s["small_only"]["f1"]["mean"] < 1
     assert s["cero"]["local_wh"]["mean"] > 0 and first["success"]["decided"]
-    # The fake small model is right on easy questions and unsure when wrong, so routing must pay off here.
-    assert first["success"]["passed"] and s["cero"]["tier_share"]["small"] > 0 and s["cero"]["escalation_rate"] > 0
+    # The fake cheaper models are unsure when wrong, so routing must pay off here.
+    assert first["success"]["passed"] and s["cero"]["tier_share"]["large"] < 1 and s["cero"]["escalation_rate"] > 0
     assert first["judge"]["judge_is_large_model"] and s["cero"]["relevance"]["mean"] == 4
     assert len(rt.db.rows("SELECT id FROM queries WHERE source='evaluation:test'")) == 24 * len(STRATEGIES)
     sens = ev.sensitivity(rt, log=lambda *_: None)

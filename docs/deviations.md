@@ -11,6 +11,9 @@
 | FAISS or ChromaDB | FAISS | One is enough |
 | Fig 5.1 shows a "Measured CO2e" flow for the whole platform | Only local CPU energy can be measured, and only with hardware counters | API energy is an estimate |
 | Baselines: large only, medium only, static | Also small only, and CERO with always-on search | Shows how much comes from routing and how much from skipping search |
+| Search only when needed | Tuned on practice questions, which chose to always search | Skipping saved about 0.5 mWh per question but lowered small's F1 from 0.85 to 0.55. EcoLogits also ignores input tokens, so the energy of reading passages is not counted |
+| Three sizes, one step up at a time | On our models CERO uses small and large only | Medium answered worse than small on practice questions (F1 0.77 against 0.86). It stays in the comparison as a baseline |
+| Complexity decides the route | Mostly the small model's confidence decides, after it has answered | The complexity ratings were too weak on practice questions |
 | Fig 7.1 lists a privacy constraint in phase 4 | Not built | The synopsis text never describes it. **Remove it from the figure or be ready to explain it** |
 
 # Differences from the build brief

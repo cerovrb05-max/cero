@@ -10,4 +10,6 @@
 - **The HotpotQA test questions are all "hard".** The official validation set has no easy or medium ones. We tune on hard questions to match, but results may differ on everyday questions, where routing could save more.
 - **HotpotQA answers are a few words long.** A model writing long answers would shift the energy balance.
 - **Local energy is a batch average** that includes idle power, also of a graphics card that CERO's stages do not use. RAM power is always estimated.
+- **The practice saving is optimistic.** The settings were picked because they did best on those 200 questions. Only the test result counts.
+- **Practice questions come from HotpotQA's public training set,** which the models may have seen during their own training. We have not checked this. Test questions come from the validation set, so results may differ.
 - **Small dev set.** 200 questions train the classifier and predictors and 200 tune the settings, so small differences are uncertain. We report confidence intervals.

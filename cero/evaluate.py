@@ -14,7 +14,7 @@ from .db import now
 from .gateway import Gateway
 from .linear import fit as fit_linear
 from .pipeline import STRATEGIES, Params, load_artifact
-from .router import Router, build_table, predictor_features
+from .router import Router, build_table, predictor_features, useful_tiers
 from .stats import bootstrap_mean, paired_difference
 
 
@@ -115,8 +115,25 @@ def headroom(records: list[dict]) -> dict:
 
 
 # ---------- training and tuning ----------
+NEVER = (1.01, -1.0)  # HyDE limits that no query can reach
+
+
 def _save(cfg, name: str, body: dict) -> None:
     cfg.write_json({"models": cfg.models_fingerprint(), "created_at": now(), **body}, "artifacts", name)
+
+
+def _fit_router(cfg, pipe, rec: list[dict], complexity: dict) -> dict:
+    """Averages per tier and complexity bucket, plus one predictor per tier, for one classifier's ratings."""
+    rec = [{**r, "complexity": complexity[r["qid"]]} for r in rec]
+    router = build_table(rec, cfg["classifier"]["bucket_edges"])
+    router["predictors"] = {}
+    for t in TIERS:
+        rows = [r for r in rec if r["tier"] == t]
+        feats = np.stack([predictor_features(pipe.embed(r["query"]), r["complexity"], *(
+            (r["relevance"], r["top_score"]) if r["retrieved"] else (None, None))) for r in rows])
+        router["predictors"][t] = fit_linear(feats, [float(r["f1"] >= cfg["answer"]["correct_f1"]) for r in rows],
+                                             cfg["seed"], c=0.01)
+    return router
 
 
 def train(rt, log=print) -> dict:
@@ -130,19 +147,17 @@ def train(rt, log=print) -> dict:
     x = np.stack([pipe.embed(q["query"]) for q in qs])
     a = train_a(x, [labels[q["qid"]]["complexity"] for q in qs], [labels[q["qid"]]["retrieval"] for q in qs], cfg["seed"])
     _save(cfg, "classifier_a.json", a)
-    clf = ClassifierA(a)
-    complexity = {q["qid"]: clf(pipe.embed(q["query"])).complexity for q in qs}
-    for r in rec:
-        r["complexity"] = complexity[r["qid"]]
-    router = build_table(rec, cfg["classifier"]["bucket_edges"])
-    router["predictors"] = {}
+    clf, gw = ClassifierA(a), pipe.gateway
+    f1 = {t: [r["f1"] for r in rec if r["tier"] == t and r["retrieved"]] for t in TIERS}
+    tiers = useful_tiers(f1, cfg["evaluation"]["bootstrap_samples"], cfg["seed"])
+    ratings = {"a": {q["qid"]: clf(pipe.embed(q["query"])).complexity for q in qs},
+               "b": {q["qid"]: classify_b(gw, q["query"])[0].complexity for q in qs}}
+    _save(cfg, "router.json", {"by_classifier": {k: {**_fit_router(cfg, pipe, rec, v), "tiers": tiers}
+                                                 for k, v in ratings.items()}})
+    log("F1 with search: " + ", ".join(f"{t} {np.mean(f1[t]):.3f}" for t in TIERS))
     for t in TIERS:
-        rows = [r for r in rec if r["tier"] == t]
-        feats = np.stack([predictor_features(pipe.embed(r["query"]), r["complexity"], *(
-            (r["relevance"], r["top_score"]) if r["retrieved"] else (None, None))) for r in rows])
-        router["predictors"][t] = fit_linear(feats, [float(r["f1"] >= cfg["answer"]["correct_f1"]) for r in rows],
-                                             cfg["seed"], c=0.01)
-    _save(cfg, "router.json", router)
+        if t not in tiers:
+            log(f"CERO will not use {t}: it answers worse than a cheaper model. It stays in the comparison.")
     room = headroom(rec)
     log(f"Headroom on dev: always picking the best tier saves at most {room['max_saving_wh'] * 1000:.4f} mWh per query "
         f"({room['max_saving_share']:.0%} of large only).")
@@ -166,7 +181,8 @@ def _energy(row: dict) -> float:
 
 
 def tune(rt, log=print) -> dict:
-    """Picks every threshold and weight on the 'tune' split: least energy whose F1 stays within the margin of large."""
+    """Picks every threshold and weight on the 'tune' split: least energy among the settings that pass the same F1 rule
+    as the final success test, which uses the pessimistic end of the interval and not just the average."""
     cfg, memo = rt.cfg, {}
     require_models(cfg)
     if not (load_artifact(cfg, "classifier_a.json") and load_artifact(cfg, "router.json")):
@@ -174,32 +190,39 @@ def tune(rt, log=print) -> dict:
     if (cfg.root / "artifacts/frozen.json").exists():
         raise NotReady("Settings are frozen (artifacts/frozen.json). Tuning again after freezing would break the test.")
     gw, base, t = Gateway(cfg, rt.db, "replay"), Params.load(cfg), cfg["tuning"]
-    large = float(np.mean([r["f1"] for r in replay(rt, "large_only", "tune", base, memo, gw)]))
-    floor = large - cfg["evaluation"]["f1_margin"]
+    large_rows = replay(rt, "large_only", "tune", base, memo, gw)
+    large_f1, large_wh = [r["f1"] for r in large_rows], float(np.mean([_energy(r) for r in large_rows]))
+    margin, samples = cfg["evaluation"]["f1_margin"], cfg["evaluation"]["bootstrap_samples"]
+    tiers = load_artifact(cfg, "router.json")["by_classifier"]["a"]["tiers"]
     rec = dev_records(rt, "tune", memo)
     conf = {tier: [r["confidence"] for r in rec if r["tier"] == tier and r["retrieved"]] for tier in ("small", "medium")}
-    grids = {tier: [float(np.quantile(v, q)) for q in t["confidence_quantiles"]] for tier, v in conf.items()}
+    # If training left medium out, its cut-off is never used, so one value is enough.
+    quantiles = {"small": t["confidence_quantiles"], "medium": t["medium_quantiles"] if "medium" in tiers else [0.0]}
+    grids = {tier: [float(np.quantile(v, q)) for q in quantiles[tier]] for tier, v in conf.items()}
 
     def score(p: Params) -> dict:
         rows = replay(rt, "cero", "tune", p, memo, gw)
-        return {"f1": float(np.mean([r["f1"] for r in rows])), "wh": float(np.mean([_energy(r) for r in rows])), "params": p}
+        d = paired_difference([r["f1"] for r in rows], large_f1, samples, cfg["seed"])
+        return {"f1": float(np.mean([r["f1"] for r in rows])), "change": d["mean"], "worst_change": d["lo"],
+                "wh": float(np.mean([_energy(r) for r in rows])), "params": p}
 
     def best(results: list[dict]) -> dict:
-        ok = [r for r in results if r["f1"] >= floor]
-        return min(ok, key=lambda r: (r["wh"], -r["f1"])) if ok else max(results, key=lambda r: (r["f1"], -r["wh"]))
+        ok = [r for r in results if r["worst_change"] >= -margin]
+        return min(ok, key=lambda r: (r["wh"], -r["f1"])) if ok else max(results, key=lambda r: (r["worst_change"], -r["wh"]))
 
-    # Stage 1: weights, minimum quality and confidence, separately for each classifier and router version.
-    stage1 = {}
-    for kind, pred in itertools.product(("a", "b"), (False, True)):
-        stage1[kind, pred] = best([score(replace(
-            base, classifier=kind, use_predictor=pred, weights=w, min_quality=m, confidence={"small": cs, "medium": cm}))
+    # Stage 1, without HyDE: weights, minimum quality and confidence, for each classifier, router version and search rule.
+    base, stage1 = replace(base, hyde_min_complexity=NEVER[0], hyde_min_relevance=NEVER[1]), {}
+    for kind, pred, always in itertools.product(("a", "b"), (False, True), (False, True)):
+        name = f"classifier {kind}, {'predictor' if pred else 'table'}, {'always search' if always else 'may skip search'}"
+        r = stage1[name] = best([score(replace(
+            base, classifier=kind, use_predictor=pred, always_search=always, weights=w, min_quality=m,
+            confidence={"small": cs, "medium": cm}))
             for w, m, cs, cm in itertools.product(t["weight_grid"], t["min_quality_grid"], grids["small"], grids["medium"])])
-        log(f"  classifier {kind.upper()}, {'per-query predictor' if pred else 'table'}: "
-            f"F1 {stage1[kind, pred]['f1']:.3f}, {stage1[kind, pred]['wh'] * 1000:.4f} mWh")
+        log(f"  {name}: F1 {r['f1']:.3f}, worst case {r['worst_change']:+.3f} against large, {r['wh'] * 1000:.4f} mWh")
     top = best(list(stage1.values()))
-    # Stage 2: when to use HyDE, including "never".
+    # Stage 2: does HyDE help on top? "Never" is already in, from stage 1.
     rel = [r["relevance"] for r in rec]
-    options = [(c, float(np.quantile(rel, q))) for c in (0.5, 0.67, 0.85) for q in (0.0, 0.1, 0.25)] + [(1.01, -1.0)]
+    options = [(c, float(np.quantile(rel, q))) for c in (0.5, 0.67, 0.85) for q in (0.0, 0.1, 0.25)]
     top = best([top] + [score(replace(top["params"], hyde_min_complexity=c, hyde_min_relevance=s)) for c, s in options])
 
     p = asdict(top["params"])
@@ -209,12 +232,18 @@ def tune(rt, log=print) -> dict:
     separation = {tier: auc([r["confidence"] for r in rec if r["tier"] == tier and r["retrieved"]],
                             [r["f1"] >= cfg["answer"]["correct_f1"] for r in rec if r["tier"] == tier and r["retrieved"]])
                   for tier in TIERS}
-    report = {"large_only_f1": large, "f1_floor": floor, "met_floor": top["f1"] >= floor, "f1": top["f1"], "wh": top["wh"],
-              "options": {f"classifier {k}, {'predictor' if u else 'table'}": {"f1": r["f1"], "wh": r["wh"]}
-                          for (k, u), r in stage1.items()},
+    saving = 1 - top["wh"] / large_wh
+    report = {"large_only_f1": float(np.mean(large_f1)), "large_only_wh": large_wh, "met_margin": top["worst_change"] >= -margin,
+              **{k: top[k] for k in ("f1", "change", "worst_change", "wh")}, "saving_share": saving, "tiers": tiers,
+              "options": {n: {k: r[k] for k in ("f1", "change", "worst_change", "wh")} for n, r in stage1.items()},
               "classifier_accuracy_on_run_labels": acc, "confidence_auc": separation}
     _save(cfg, "tuned.json", {"params": p, "report": report})
-    log(f"Chosen: classifier {p['classifier'].upper()}, F1 {top['f1']:.3f} (large only {large:.3f}, floor {floor:.3f})")
+    log(f"Chosen: classifier {p['classifier'].upper()}, {'always search' if p['always_search'] else 'may skip search'}, "
+        f"models {' and '.join(tiers)}, HyDE {'never' if p['hyde_min_complexity'] > 1 else 'sometimes'}.")
+    log(f"F1 {top['f1']:.3f} (large only {np.mean(large_f1):.3f}, worst case {top['worst_change']:+.3f}, limit {-margin:+.3f}). "
+        f"Energy {top['wh'] * 1000:.2f} mWh per question (large only {large_wh * 1000:.2f}): {saving:.0%} saved on dev.")
+    if not report["met_margin"]:
+        log("WARNING: no setting met the quality limit. This is the closest one.")
     return report
 
 

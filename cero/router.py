@@ -11,6 +11,7 @@ import numpy as np
 
 from .config import TIERS
 from .linear import Linear
+from .stats import paired_difference
 
 MEASURES = ("energy", "latency", "cost")
 
@@ -31,6 +32,7 @@ class Router:
                  energy_scale: dict | None = None):
         self.table = artifact["table"] if artifact else None
         self.ranges = artifact["ranges"] if artifact else None
+        self.tiers = tuple(artifact.get("tiers", TIERS)) if artifact else TIERS
         self.has_cost = artifact["has_cost"] if artifact else False
         self.weights = {**weights, "cost": weights["cost"] if self.has_cost else 0.0}
         self.min_quality = min_quality
@@ -44,7 +46,7 @@ class Router:
             return Decision("large", {}, "The router has not been tuned on dev data yet, so it uses the large tier.")
         cells = self.table["retrieved" if retrieved else "none"][bucket]
         w, scores = self.weights, {}
-        for t in TIERS:
+        for t in self.tiers:
             c = cells[t]
             q = c["quality"]
             if self.predictors is not None and features is not None:
@@ -53,7 +55,7 @@ class Router:
             norm = {m: self._norm(m, v) for m, v in values.items()}
             score = w["quality"] * (1 - q) + sum(w[m] * norm[m] for m in MEASURES)
             scores[t] = {"quality": q, **values, "score": score, "allowed": q >= self.min_quality}
-        allowed = [t for t in TIERS if scores[t]["allowed"]]
+        allowed = [t for t in self.tiers if scores[t]["allowed"]]
         if not allowed:
             return Decision("large", scores, "No tier reaches the minimum quality, so CERO uses large.")
         best = min(allowed, key=lambda t: scores[t]["score"])
@@ -71,9 +73,19 @@ def static_tier(complexity: float, cutoffs: list[float]) -> str:
     return "small" if complexity < cutoffs[0] else "medium" if complexity < cutoffs[1] else "large"
 
 
-def next_tier(tier: str) -> str | None:
-    i = TIERS.index(tier)
-    return TIERS[i + 1] if i + 1 < len(TIERS) else None
+def next_tier(tier: str, tiers=TIERS) -> str | None:
+    """The next larger tier among those in use."""
+    return next((t for t in TIERS[TIERS.index(tier) + 1:] if t in tiers), None)
+
+
+def useful_tiers(f1: dict, samples: int, seed: int) -> list[str]:
+    """Leaves out a tier that answers worse than a cheaper one, when the 95% interval of the difference is below zero.
+    Large always stays: it is the fallback. f1: tier -> score per question, same questions in the same order."""
+    keep: list[str] = []
+    for t in TIERS:
+        if t == "large" or not any(paired_difference(f1[t], f1[c], samples, seed)["hi"] < 0 for c in keep):
+            keep.append(t)
+    return keep
 
 
 def build_table(records: list[dict], edges: list[float]) -> dict:

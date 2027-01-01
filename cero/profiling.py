@@ -36,8 +36,8 @@ def measure_local(rt, log=print) -> list[dict]:
     if a:
         clf = ClassifierA(a)
         stages["classifier_a"] = one(lambda i: clf(vectors[i]))
-    if routing and routing.get("predictors"):
-        preds = [Linear(d) for d in routing["predictors"].values()]
+    if routing and routing.get("by_classifier"):
+        preds = [Linear(d) for d in routing["by_classifier"]["a"]["predictors"].values()]
         stages["router_predictor"] = one(
             lambda i: [p.expected(predictor_features(vectors[i], 0.5, 0.7, 0.02)) for p in preds])
     out = []

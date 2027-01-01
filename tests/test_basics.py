@@ -9,7 +9,7 @@ from cero.classifier import bucket, parse_b
 from cero.config import TIERS, Config
 from cero.energy import api_energy, cpu_label
 from cero.retrieval import rrf
-from cero.router import Router, next_tier, static_tier
+from cero.router import Router, next_tier, static_tier, useful_tiers
 from cero.stats import cohen_kappa, paired_difference
 
 
@@ -145,3 +145,11 @@ def test_local_energy_label_names_the_graphics_card():
     assert "graphics card" not in p.label()
     p.stages["dense_search"] = {"cpu_label": MEASURED, "gpu_wh": 0.02}
     assert "graphics card included" in p.label()
+
+
+def test_a_tier_worse_than_a_cheaper_one_is_left_out():
+    good, bad = [1.0] * 40, [1.0, 0.0] * 20
+    assert useful_tiers({"small": good, "medium": bad, "large": good}, 500, 1) == ["small", "large"]
+    assert useful_tiers({"small": bad, "medium": good, "large": good}, 500, 1) == ["small", "medium", "large"]
+    assert useful_tiers({"small": good, "medium": [1.0] * 39 + [0.0], "large": bad}, 500, 1) == ["small", "medium", "large"]
+    assert next_tier("small", ("small", "large")) == "large" and next_tier("small") == "medium"

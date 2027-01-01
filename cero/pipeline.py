@@ -50,6 +50,7 @@ class Params:
     confidence: dict
     hyde_min_complexity: float
     hyde_min_relevance: float
+    always_search: bool = False    # True if skipping the search did not pay on dev
     energy_scale: dict = field(default_factory=lambda: dict.fromkeys(TIERS, 1.0))
 
     @staticmethod
@@ -90,8 +91,10 @@ class Pipeline:
         a = load_artifact(cfg, "classifier_a.json")
         self.classifier_a = ClassifierA(a) if a else None
         p = self.params
-        self.router = router or Router(load_artifact(cfg, "router.json"), p.weights, p.min_quality, p.use_predictor,
-                                       p.energy_scale)
+        saved = load_artifact(cfg, "router.json") or {}
+        # Each classifier rates complexity on its own scale, so each has its own table.
+        self.router = router or Router(saved.get("by_classifier", {}).get(p.classifier), p.weights, p.min_quality,
+                                       p.use_predictor, p.energy_scale)
         self.profile = LocalProfile(db)
         self.memo = memo if memo is not None else None  # evaluation passes a dict to reuse embeddings and searches
 
@@ -167,7 +170,7 @@ class Pipeline:
                                                  "CERO retrieves by default.")
 
             # 2. retrieve
-            need = strategy.retrieval == "always" or cls is None \
+            need = strategy.retrieval == "always" or cls is None or self.params.always_search \
                 or cls.retrieval_dependence >= self.cfg["classifier"]["retrieval_threshold"]
             if need:
                 if "embed_query" not in stages:
@@ -227,7 +230,7 @@ class Pipeline:
                 call = self.answer_call(tier, query, contexts, "escalation" if escalations else "answer")
                 calls.append(call)
                 answer, conf = call.text, call.confidence
-                up = next_tier(tier) if strategy.escalate else None
+                up = next_tier(tier, getattr(self.router, "tiers", TIERS)) if strategy.escalate else None
                 threshold = self.params.confidence.get(tier) if up else None
                 low = threshold is not None and conf < threshold
                 step("answer", tier=tier, model=call.slot.model_id, answer=answer, confidence=conf,

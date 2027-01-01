@@ -29,6 +29,8 @@ question
 - **Replay is the real pipeline.** A cache-only gateway replaces the network, so the evaluation cannot drift from the website. `live-check` tests this.
 - **Calls are collected once.** Each question gets one classification, one HyDE passage, and an answer from each tier with no context, plain search and HyDE search: 11 calls.
 - **Freezing is enforced.** Test data stays locked until thresholds, models and settings are hashed and committed. Any later change blocks the test commands.
+- **Practice data decides which parts are used.** Training leaves out a model that clearly answers worse than a cheaper one (95% interval below zero). Tuning decides whether skipping the search, HyDE, and each classifier pay off.
+- **Tuning uses the same quality rule as the final test:** the pessimistic end of the F1 interval must stay within the margin, not just the average.
 - **Trained parts are JSON** in `artifacts/`, readable and safe to commit.
 - **Missing is not zero.** If one part of a total is unknown, the total is unknown.
 
