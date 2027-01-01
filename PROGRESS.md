@@ -3,11 +3,12 @@
 ## Models chosen, 1 January 2027: waiting for an API key
 
 - All four slots are filled with models on NVIDIA's free hosted API. Reasons and open points: `docs/model_choice.md`.
-- **No real call has been made yet.** Log-probabilities of the medium model are not confirmed. `check-models` will show them.
+- First real check, on the team's laptop: small and medium answer with log-probabilities (0.76 s and 0.38 s). The large model had printed nothing when the output was copied, and the check gave no sign that it was waiting.
+- So `check-models` now says what it waits for and gives up after two tries. New command `find-large` tries five free models for the large slot.
 - The large model always thinks first. Its thinking tokens are counted in energy and left out of confidence.
 - The nine ideas discussed on this day (monitor page, energy modes and others) were declined. Nothing from them was built.
 
-**Next**: create the key, run `check-models`, then Part B.
+**Next**: run `find-large`, settle the large slot, then Part B.
 
 ## Part A, 29 December 2026: finished
 

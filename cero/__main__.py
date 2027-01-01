@@ -11,6 +11,7 @@ COMMANDS = {
     "measure-local": "measure local energy per stage on this machine with CodeCarbon",
     "eval-retrieval": "BM25 / dense / hybrid results (no model needed)",
     "check-models": "test the models in config/models.yaml",
+    "find-large": "try other free models for the large slot (changes nothing)",
     "labels": "progress and agreement of the hand labels",
     "plan": "show how many API calls a collection needs, and how long it takes",
     "collect": "run every model call the evaluation needs (resumable)",
@@ -93,6 +94,9 @@ def run(a, rt, export_cache, import_cache) -> int:
     elif a.command == "check-models":
         from .checks import check_models
         return 1 if check_models(rt)["problems"] else 0
+    elif a.command == "find-large":
+        from .checks import find_large
+        return 0 if any(f["ok"] for f in find_large(rt)) else 1
     elif a.command == "labels":
         r = data.read_labels(cfg)
         print(f"{r['done']} of {r['total']} questions labelled, {r.get('both', 0)} by two people.")

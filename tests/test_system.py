@@ -98,6 +98,23 @@ def test_paid_model_is_blocked_before_any_request(root, server):
     assert server.requests == []
 
 
+def test_checks_say_what_they_wait_for_and_find_large_changes_nothing(rt, server, root):
+    from cero.checks import check_models, find_large
+    lines = []
+    server.script = [httpx.Response(504), httpx.Response(504)]
+    problems = check_models(rt, lines.append)["problems"]
+    assert any("504" in p for p in problems), (problems, lines)
+    assert any("waiting" in x and "504" in x for x in lines)
+    assert len(server.requests) == 4  # one slot gives up after two tries, the other two are still tested
+
+    (root / "config/large_candidates.yaml").write_text("- {model_id: c-small-x, extra: {}}\n- {model_id: c-large-x, extra: {}}\n")
+    before = (root / "config/models.yaml").read_text()
+    server.script = [httpx.Response(404, text="Function not found")]
+    found = find_large(rt, lines.append)
+    assert [f["ok"] for f in found] == [False, True] and len(found[1]["seconds"]) == 3
+    assert (root / "config/models.yaml").read_text() == before
+
+
 def test_replay_never_calls_a_model(rt, server):
     with pytest.raises(CacheMiss):
         Gateway(rt.cfg, rt.db, "replay").call("small", MSG, "answer", 9)

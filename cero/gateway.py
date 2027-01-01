@@ -63,9 +63,10 @@ class Gateway:
     """mode: "live" uses the cache first, then the network. "replay" only ever uses the cache.
     "fresh" ignores cached answers and does not store new ones (live check and local-model profiling)."""
 
-    def __init__(self, cfg: Config, db: DB, mode: str = "live", on_wait=None):
+    def __init__(self, cfg: Config, db: DB, mode: str = "live", on_wait=None, max_retries: int | None = None):
         assert mode in ("live", "replay", "fresh")
         self.cfg, self.db, self.mode, self.on_wait = cfg, db, mode, on_wait
+        self.max_retries = cfg["requests"]["max_retries"] if max_retries is None else max_retries
         self.profile = LocalProfile(db)
         self._memo: dict[str, dict] = {}
         self._lock = threading.Lock()
@@ -128,7 +129,7 @@ class Gateway:
             raise ModelError(f"No API key: set {slot.api_key_env} in .env for the {slot.name} slot.")
         r, adapter = self.cfg["requests"], get_adapter(slot.provider)
         waited, delay, last = 0.0, r["backoff_start_s"], ""
-        for attempt in range(r["max_retries"] + 1):
+        for attempt in range(self.max_retries + 1):
             waited += self._pace(slot)
             try:
                 res = adapter.complete(slot, self.cfg.api_key(slot), messages, params, r["timeout_s"])
@@ -137,7 +138,7 @@ class Gateway:
                 last, pause = "rate limited (HTTP 429)", min(e.retry_after or delay, r["backoff_max_s"])
             except TemporaryError as e:
                 last, pause = str(e), delay
-            if attempt == r["max_retries"]:
+            if attempt == self.max_retries:
                 raise ModelError(f"{slot.name} model {slot.model_id} stopped responding after "
                                  f"{attempt + 1} tries: {last}. The run is stopped; it can be resumed.")
             if self.on_wait:

@@ -1,0 +1,8 @@
+# Models that `python -m cero find-large` tries for the large slot, all on the server of the large slot.
+# Being here does not put a model in use: a slot changes only when config/models.yaml is edited.
+# First is the cleanest choice (thinking can be switched off). The others always think, so they get room for it.
+- {model_id: nvidia/nemotron-3-ultra-550b-a55b, extra: {chat_template_kwargs: {enable_thinking: false}}}
+- {model_id: z-ai/glm-5.3-flash, extra: {reasoning_effort: low, max_tokens: 2048}}
+- {model_id: thinkingmachines/inkling-2-small, extra: {reasoning_effort: low, max_tokens: 2048}}
+- {model_id: stepfun-ai/step-5-preview, extra: {reasoning_effort: low, max_tokens: 2048}}
+- {model_id: minimaxai/minimax-m3.1-flash, extra: {reasoning_effort: low, max_tokens: 2048}}
