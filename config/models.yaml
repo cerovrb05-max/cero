@@ -59,27 +59,25 @@ slots:
       temperature: 0
       extra: {chat_template_kwargs: {enable_thinking: false}}
 
-  # This model always thinks before answering; "low" is its lowest setting. The thinking counts as output tokens,
-  # so this slot needs more room than answer.max_tokens in settings.yaml (max_tokens here replaces it).
   large:
     provider: openai_compatible
     base_url: https://integrate.api.nvidia.com/v1
-    model_id: z-ai/glm-5.3-flash
+    model_id: nvidia/nemotron-3-ultra-550b-a55b
     api_key_env: CERO_API_KEY
     runs_on: api
-    params_total_b: 320
-    params_active_b: 18
-    params_source: https://huggingface.co/zai-org/GLM-5.3-Flash
+    params_total_b: 550
+    params_active_b: 55
+    params_source: https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16
     price:                     # reference only: what another host charges. NVIDIA's trial API is free
-      input_per_million: 0.15
-      output_per_million: 0.5
+      input_per_million: 0.5
+      output_per_million: 2.2
       currency: USD
-      source: https://deepinfra.com/zai-org/GLM-5.3-Flash
+      source: https://deepinfra.com/nemotron
       date: "2027-01-01"
       paid: false
     generation:
       temperature: 0
-      extra: {reasoning_effort: low, max_tokens: 2048}
+      extra: {chat_template_kwargs: {enable_thinking: false}}
 
   # Optional. Grades answer relevance. A different model family from the three slots above.
   # The card also lists a 20B n-gram embedding table and 2B MTP, which are not counted here.
