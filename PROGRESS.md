@@ -1,6 +1,15 @@
 # Progress
 
-## Part A, 29 December 2026: finished, waiting for the three models
+## Models chosen, 1 January 2027: waiting for an API key
+
+- All four slots are filled with models on NVIDIA's free hosted API. Reasons and open points: `docs/model_choice.md`.
+- **No real call has been made yet.** Log-probabilities of the medium model are not confirmed. `check-models` will show them.
+- The large model always thinks first. Its thinking tokens are counted in energy and left out of confidence.
+- The nine ideas discussed on this day (monitor page, energy modes and others) were declined. Nothing from them was built.
+
+**Next**: create the key, run `check-models`, then Part B.
+
+## Part A, 29 December 2026: finished
 
 **Works**
 - Datasets, seeded splits and saved query IDs: HotpotQA 400 dev and 500 test questions (8,741 passages), MS MARCO 300 dev and 500 test (50,000 passages).

@@ -2,7 +2,7 @@
 
 | Synopsis | This project | Why |
 |---|---|---|
-| OpenAI and Anthropic APIs | Three empty model slots, any provider | The models are not chosen yet |
+| OpenAI and Anthropic APIs | Four open-weight models on NVIDIA's free hosted API ([why](model_choice.md)) | No budget for paid APIs, and CERO needs log-probabilities and published parameter counts |
 | Classifier in phase 2, retrieval in phase 3, models profiled in phase 1 | Everything without a model first (Part A), then profiling, training and tuning (Part B) | Work can start before the models are chosen |
 | A demo application is not specified | A website served by FastAPI | Requested by the team |
 | Router uses "live readings" | Router uses dev averages, or a per-query prediction if it does better | API energy cannot be read live, only estimated |

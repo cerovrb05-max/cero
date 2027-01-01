@@ -108,11 +108,11 @@ def root(tmp_path, monkeypatch):
     s["evaluation"]["bootstrap_samples"] = 200
     s["tuning"].update(weight_grid=s["tuning"]["weight_grid"][:2], min_quality_grid=[0.4], confidence_quantiles=[0.0, 0.75])
     p.write_text(yaml.safe_dump(s), encoding="utf-8")
-    # The real config has empty slots; make sure that is what tests start from.
+    # Tests start from empty slots, whatever models the real config names.
     m = tmp_path / "config/models.yaml"
     d = yaml.safe_load(m.read_text(encoding="utf-8"))
     for slot in d["slots"].values():
-        slot.update(base_url=None, model_id=None)
+        slot.update(base_url=None, model_id=None, generation={"temperature": 0, "extra": {}})
     m.write_text(yaml.safe_dump(d), encoding="utf-8")
     return tmp_path
 

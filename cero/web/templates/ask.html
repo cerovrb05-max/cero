@@ -6,6 +6,9 @@
 {% if missing %}
 <p class="note"><strong>No model configured</strong> for {{ missing | join(", ") }}. Search works now. Answers start once the slots in <code>config/models.yaml</code> are filled.</p>
 {% endif %}
+{% if no_key %}
+<p class="note"><strong>No API key yet.</strong> Put it after <code>{{ no_key | join(", ") }}=</code> in the <code>.env</code> file, then restart the website. Answers need it.</p>
+{% endif %}
 {% if not ready.hotpot and not ready.msmarco %}<p class="note">Search is not set up yet. Run <code>python -m cero prepare-data</code>, then <code>python -m cero build-index</code>, and reload this page.</p>{% endif %}
 <form id="ask" class="ask">
   <label for="query">Question</label>

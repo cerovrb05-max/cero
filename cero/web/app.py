@@ -94,8 +94,10 @@ def create_app(rt: Runtime | None = None) -> FastAPI:
 
     def page(request: Request, name: str, active: str, **ctx) -> HTMLResponse:
         missing = [t for t in TIERS if not cfg.slots[t].filled]
+        no_key = sorted({cfg.slots[t].api_key_env for t in TIERS if cfg.slots[t].filled and cfg.slots[t].runs_on == "api"
+                         and cfg.slots[t].api_key_env and not cfg.api_key(cfg.slots[t])})
         return templates.TemplateResponse(request, name, {
-            "active": active, "missing": missing, "datasets": DATASETS, "strategy_names": STRATEGY_NAMES, "cfg": cfg, **ctx})
+            "active": active, "missing": missing, "no_key": no_key, "datasets": DATASETS, "strategy_names": STRATEGY_NAMES, "cfg": cfg, **ctx})
 
     @app.get("/", response_class=HTMLResponse)
     def ask_page(request: Request):

@@ -37,7 +37,11 @@ def check_models(rt, log=print) -> dict:
             problems.append(f"{name}: returns no log-probabilities")
         if n_log and call.output_tokens > n_log + 3:
             info["warnings"].append(f"{call.output_tokens} output tokens but only {n_log} answer tokens: hidden reasoning "
-                                    "is probably on. Turn it off through generation.extra")
+                                    "is probably on. It counts as output energy. Turn it off through generation.extra if "
+                                    "the model allows that")
+        if not call.text:
+            problems.append(f"{name}: the reply had no answer text. If the model thinks first, raise max_tokens in "
+                            "generation.extra")
         if slot.runs_on == "api":
             e10, e150 = api_energy(cfg, slot, 10), api_energy(cfg, slot, 150)
             if e10:
@@ -50,7 +54,7 @@ def check_models(rt, log=print) -> dict:
         problems += [f"{name}: missing {m}" for m in info["missing"]]
         for w in info["warnings"]:
             log(f"  warning    {w}")
-        info["ok"] = not info["missing"] and bool(n_log)
+        info["ok"] = not info["missing"] and bool(n_log) and bool(call.text)
     if len({cfg.slots[t].runs_on for t in TIERS if cfg.slots[t].filled}) > 1:
         problems.append("the three tiers do not all run the same way (api or local), so their energy is not comparable")
     est = [out[t].get("wh_150") for t in TIERS]

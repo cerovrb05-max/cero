@@ -15,6 +15,13 @@ def _seconds(value: str | None) -> float | None:
         return None
 
 
+def _answer_tokens(content: list[dict] | None) -> list[dict]:
+    """Drops thinking tokens, so confidence is about the answer. Servers list them first, closed by </think>."""
+    content = content or []
+    ends = [i for i, t in enumerate(content) if t.get("token", "").strip() == "</think>"]
+    return content[ends[-1] + 1:] if ends else content
+
+
 class OpenAICompatible(Adapter):
     transport: httpx.BaseTransport | None = None  # tests plug in a fake server here
 
@@ -45,7 +52,7 @@ class OpenAICompatible(Adapter):
             tokens_in, tokens_out = int(usage["prompt_tokens"]), int(usage["completion_tokens"])
         except (ValueError, KeyError, IndexError, TypeError) as e:
             raise ModelError(f"{slot.name} model {slot.model_id}: reply had no answer or token counts ({e!r})") from e
-        content = (choice.get("logprobs") or {}).get("content")
+        content = _answer_tokens((choice.get("logprobs") or {}).get("content"))
         details = usage.get("completion_tokens_details") or {}
         return ModelResult(
             text=text.strip(), input_tokens=tokens_in, output_tokens=tokens_out,

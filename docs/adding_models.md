@@ -1,5 +1,7 @@
 # Adding the models
 
+The slots are already filled: see [model_choice.md](model_choice.md). You only need the key (step 2) and the check (step 5). The rest of this page is for changing a model.
+
 You need three models (small, medium, large) and, if possible, a fourth as judge. No code changes.
 
 ## Steps

@@ -1,4 +1,5 @@
 # The three model slots, plus an optional judge. Leave model_id empty to keep a slot switched off.
+# Chosen 2027-01-01, all on NVIDIA's free hosted API. Reasons, risks and the spare: docs/model_choice.md.
 # Step-by-step help: docs/adding_models.md. After any edit run:  python -m cero check-models
 #
 # What each field means
@@ -18,34 +19,86 @@
 #                  for example to turn hidden reasoning off in the way your provider documents
 
 slots:
-  small: &empty
+  small:
     provider: openai_compatible
-    base_url:
-    model_id:
+    base_url: https://integrate.api.nvidia.com/v1
+    model_id: nvidia/nemotron-3.5-lightning-30b-a3b
     api_key_env: CERO_API_KEY
     runs_on: api
-    params_total_b:
-    params_active_b:
-    params_source:
-    price:
-      input_per_million:
-      output_per_million:
+    params_total_b: 30
+    params_active_b: 3
+    params_source: https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
+    price:                     # reference only: what another host charges. NVIDIA's trial API is free
+      input_per_million: 0.06
+      output_per_million: 0.16
       currency: USD
-      source:
-      date:
+      source: https://deepinfra.com/nemotron
+      date: "2027-01-01"
       paid: false
     generation:
       temperature: 0
-      extra: {}
+      extra: {chat_template_kwargs: {enable_thinking: false}}
 
   medium:
-    <<: *empty
+    provider: openai_compatible
+    base_url: https://integrate.api.nvidia.com/v1
+    model_id: nvidia/nemotron-3.5-super-vl-120b-a12b
+    api_key_env: CERO_API_KEY
+    runs_on: api
+    params_total_b: 120
+    params_active_b: 12
+    params_source: https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16
+    price:                     # reference only: what another host charges. NVIDIA's trial API is free
+      input_per_million: 0.15
+      output_per_million: 0.5
+      currency: USD
+      source: https://deepinfra.com/nemotron
+      date: "2027-01-01"
+      paid: false
+    generation:
+      temperature: 0
+      extra: {chat_template_kwargs: {enable_thinking: false}}
 
+  # This model always thinks before answering; "low" is its lowest setting. The thinking counts as output tokens,
+  # so this slot needs more room than answer.max_tokens in settings.yaml (max_tokens here replaces it).
   large:
-    <<: *empty
+    provider: openai_compatible
+    base_url: https://integrate.api.nvidia.com/v1
+    model_id: z-ai/glm-5.3-flash
+    api_key_env: CERO_API_KEY
+    runs_on: api
+    params_total_b: 320
+    params_active_b: 18
+    params_source: https://huggingface.co/zai-org/GLM-5.3-Flash
+    price:                     # reference only: what another host charges. NVIDIA's trial API is free
+      input_per_million: 0.15
+      output_per_million: 0.5
+      currency: USD
+      source: https://deepinfra.com/zai-org/GLM-5.3-Flash
+      date: "2027-01-01"
+      paid: false
+    generation:
+      temperature: 0
+      extra: {reasoning_effort: low, max_tokens: 2048}
 
-  # Optional. Grades answer relevance. Best from a different model family than the large slot.
-  # If empty, the large model is used and the bias is reported as a limitation.
+  # Optional. Grades answer relevance. A different model family from the three slots above.
+  # The card also lists a 20B n-gram embedding table and 2B MTP, which are not counted here.
   judge:
-    <<: *empty
-    api_key_env: CERO_JUDGE_API_KEY
+    provider: openai_compatible
+    base_url: https://integrate.api.nvidia.com/v1
+    model_id: qwen/qwen4-35b-a3b
+    api_key_env: CERO_API_KEY
+    runs_on: api
+    params_total_b: 35
+    params_active_b: 3
+    params_source: https://huggingface.co/Qwen/Qwen4-35B-A3B
+    price:                     # reference only: what another host charges. NVIDIA's trial API is free
+      input_per_million: 0.06
+      output_per_million: 0.36
+      currency: USD
+      source: https://deepinfra.com/Qwen/Qwen4-35B-A3B
+      date: "2027-01-01"
+      paid: false
+    generation:
+      temperature: 0
+      extra: {chat_template_kwargs: {enable_thinking: false}}

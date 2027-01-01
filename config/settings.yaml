@@ -61,7 +61,7 @@ evaluation:
   energy_scales: [0.5, 1.0, 1.5]
 
 requests:
-  per_minute: 20
+  per_minute: 30             # NVIDIA publishes no figure; users report about 40, shared by all models on a key
   timeout_s: 90
   max_retries: 6
   backoff_start_s: 5

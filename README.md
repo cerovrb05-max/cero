@@ -35,9 +35,16 @@ Then open http://localhost:8000. On macOS or Linux, use `python3.11 -m venv .ven
 
 Do not run CERO in Docker, because CodeCarbon then cannot see the hardware properly.
 
-## Add the three models
+## Add your API key
 
-The site works without models, but shows "No model configured" where an answer belongs. Follow [docs/adding_models.md](docs/adding_models.md). It needs edits to `config/models.yaml` and `.env` only.
+The models are chosen and filled in: [docs/model_choice.md](docs/model_choice.md). They need one free key.
+
+1. Sign in at https://build.nvidia.com and create an API key. It starts with `nvapi-`.
+2. In the project folder, run `copy .env.example .env`, then `notepad .env`.
+3. Paste the key straight after `CERO_API_KEY=` and save. Never put it in chat or in git.
+4. Run `.venv\Scripts\python -m cero check-models`.
+
+To use other models, see [docs/adding_models.md](docs/adding_models.md).
 
 ## Run the evaluation (after adding models)
 

@@ -1,5 +1,6 @@
 """Metrics, rank fusion, statistics, routing rules and energy formulas."""
 import math
+from pathlib import Path
 
 import pytest
 
@@ -120,3 +121,18 @@ def test_brief_figures_still_hold(root):
 def test_only_hardware_counters_are_called_measured():
     assert cpu_label("intel_rapl").startswith("measured") and cpu_label("windows_emi").startswith("measured")
     assert cpu_label("cpu_load").startswith("estimated") and cpu_label("constant").startswith("estimated")
+
+
+def test_real_model_slots_are_complete_and_free():
+    cfg = Config(Path(__file__).resolve().parent.parent)
+    slots = cfg.slots
+    assert all(s.filled and not s.missing() and not s.price["paid"] for s in slots.values())
+    wh = [api_energy(cfg, slots[t], 150)["api_wh"] for t in ("small", "medium", "large")]
+    assert wh[1] > 1.5 * wh[0] and wh[2] > 1.5 * wh[1]
+
+
+def test_thinking_tokens_do_not_count_as_confidence():
+    from cero.models.openai_compatible import _answer_tokens
+    toks = [{"token": t, "logprob": p} for t, p in (("Hmm", -3.0), ("</think>", -1.0), ("Paris", -0.1))]
+    assert [t["token"] for t in _answer_tokens(toks)] == ["Paris"]
+    assert _answer_tokens(toks[2:]) == toks[2:] and _answer_tokens(None) == []
