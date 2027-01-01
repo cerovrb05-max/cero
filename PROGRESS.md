@@ -16,7 +16,9 @@
 - Losses, plainly: medium answers worse than small, skipping the search does not pay, HyDE does not pay, and complexity ratings are weak.
 - The team's guide accepts an F1 drop of up to 3 points.
 
-**Next**: `train` and `tune` again on the laptop, `freeze`, commit, then the test questions.
+- **Frozen on the laptop on 1 January 2027, 18:28 UTC**, before any test question was run: small and large, always search, classifier A with the per-question predictor, no HyDE. F1 0.921 on practice questions, worst case -0.028, 51% saved. The files are in `artifacts/`. Nothing in `artifacts/` or `config/` may change now.
+
+**Next**: `collect --split test`, `evaluate`, `sensitivity`.
 
 ## Part A, 29 December 2026: finished
 

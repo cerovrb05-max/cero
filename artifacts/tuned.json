@@ -1,0 +1,103 @@
+{
+  "models": "d9ab56f0d58ba6e6",
+  "created_at": "2027-01-01T18:26:55Z",
+  "params": {
+    "classifier": "a",
+    "use_predictor": true,
+    "weights": {
+      "quality": 0.7,
+      "energy": 0.3,
+      "latency": 0.0,
+      "cost": 0.0
+    },
+    "min_quality": 0.2,
+    "confidence": {
+      "small": -0.018512965099527996,
+      "medium": -0.9381574675000001
+    },
+    "hyde_min_complexity": 1.01,
+    "hyde_min_relevance": -1.0,
+    "always_search": true
+  },
+  "report": {
+    "large_only_f1": 0.9343203781512606,
+    "large_only_wh": 0.0222696222356111,
+    "met_margin": true,
+    "f1": 0.9207662655971479,
+    "change": -0.013554112554112555,
+    "worst_change": -0.02779339826839827,
+    "wh": 0.010877922781034706,
+    "saving_share": 0.5115353702030947,
+    "tiers": [
+      "small",
+      "large"
+    ],
+    "options": {
+      "classifier a, table, may skip search": {
+        "f1": 0.822328314659197,
+        "change": -0.11199206349206349,
+        "worst_change": -0.15388531746031747,
+        "wh": 0.019635117858335615
+      },
+      "classifier a, table, always search": {
+        "f1": 0.922909122740005,
+        "change": -0.01141125541125541,
+        "worst_change": -0.0251267316017316,
+        "wh": 0.011355474882263062
+      },
+      "classifier a, predictor, may skip search": {
+        "f1": 0.822328314659197,
+        "change": -0.11199206349206349,
+        "worst_change": -0.15388531746031747,
+        "wh": 0.01967984827959398
+      },
+      "classifier a, predictor, always search": {
+        "f1": 0.9207662655971479,
+        "change": -0.013554112554112555,
+        "worst_change": -0.02779339826839827,
+        "wh": 0.010877922781034706
+      },
+      "classifier b, table, may skip search": {
+        "f1": 0.9201537114845939,
+        "change": -0.014166666666666666,
+        "worst_change": -0.03333333333333333,
+        "wh": 0.018770002964268367
+      },
+      "classifier b, table, always search": {
+        "f1": 0.922909122740005,
+        "change": -0.01141125541125541,
+        "worst_change": -0.0251267316017316,
+        "wh": 0.012848373268162136
+      },
+      "classifier b, predictor, may skip search": {
+        "f1": 0.9201537114845939,
+        "change": -0.014166666666666666,
+        "worst_change": -0.03333333333333333,
+        "wh": 0.018142832229623113
+      },
+      "classifier b, predictor, always search": {
+        "f1": 0.922909122740005,
+        "change": -0.01141125541125541,
+        "worst_change": -0.0251267316017316,
+        "wh": 0.01284524889504683
+      }
+    },
+    "classifier_accuracy_on_run_labels": {
+      "a": {
+        "retrieval_balanced_accuracy": 0.61006100610061,
+        "n": 200,
+        "complexity_mean_abs_error": 0.3402949989045323
+      },
+      "b": {
+        "retrieval_balanced_accuracy": 0.5260526052605261,
+        "n": 200,
+        "complexity_mean_abs_error": 0.7715000000000001
+      }
+    },
+    "confidence_auc": {
+      "small": 0.7663640707118968,
+      "medium": 0.6655560661764706,
+      "large": 0.8800951086956522
+    }
+  }
+}
