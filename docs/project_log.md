@@ -213,11 +213,11 @@ More detail: [results_summary.md](results_summary.md#why-scores-fell-from-practi
 
 ### 11. Rating questions by hand
 
-**What we did.** CERO's laptop program rates each question: how complex is it, and does it need a search? To check those ratings, two people from the team rated 200 practice questions by hand. Person A did questions 1 to 125. Person B did 1 to 50 and 126 to 200. So both rated the first 50, without discussing them, as our guide asks.
+**What we did.** CERO's laptop program rates each question: how complex is it, and does it need a search? To check those ratings, two people from the team rated 200 practice questions by hand. Person A did questions 1 to 125. Person B did 1 to 50 and 126 to 200. So both rated the first 50. Our labelling guide asks them to do this without discussing the questions.
 
 **What we decided, and why**
 
-- **What "common knowledge" means.** The questions are mostly about Western topics, and the two people are engineering students in India. So they asked: would most well-read college students in India know this without searching? Another country's students could give other answers.
+- **What "common knowledge" means.** The two people are engineering students in India, and found that most topics in the questions are not common knowledge there. So the question to answer was: would most well-read college students in India know this without searching? Another country's students could give other answers.
 - **No label was changed.** We could have discussed the differences and made the two sheets match. We did not, because disagreement is itself a result.
 
 **What came out: do the two people agree?**
