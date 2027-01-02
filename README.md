@@ -14,6 +14,12 @@ What was done, decided and why: [docs/project_log.md](docs/project_log.md). Curr
 
 MS MARCO search and local energy need two more commands, `build-index` and `measure-local`, shown below.
 
+## Show the results on another computer
+
+The results are part of the download, so no key and no new model calls are needed. Follow the quick start above, then open **Comparison** and **Sensitivity**. They show the final test from the team's laptop.
+
+To ask new questions, that computer also needs a key: see [Add your API key](#add-your-api-key). Laptop energy for new questions shows as "not available" until you run `measure-local` there.
+
 ## Set up step by step
 
 In PowerShell, inside the project folder:
@@ -61,7 +67,7 @@ Run these in order with `.venv\Scripts\python -m cero <command>`:
 | 7 | `collect --split test`, `evaluate`, `sensitivity` | The final results |
 | 8 | `hyde-retrieval --split test`, `live-check`, `export-cache` | HyDE comparison, replay check, and the file that lets others reproduce the results |
 
-`reproduce` rebuilds the full evaluation from cached outputs in one command.
+`reproduce` rebuilds the evaluation from the stored answers, without a key. **Do not run it just to look at the results.** It replaces the files in `results/`. On a computer without its own `measure-local` run, laptop energy is missing, so the success test shows "undecided". To get the original files back, download the project again.
 
 ## Tests
 
