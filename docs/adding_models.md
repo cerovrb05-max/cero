@@ -1,6 +1,6 @@
 # Adding the models
 
-The slots are already filled: see [model_choice.md](model_choice.md). You only need the key (step 2) and the check (step 5). The rest of this page is for changing a model.
+We have already filled the slots: see [model_choice.md](model_choice.md). To use our models you only need the key (step 2) and the check (step 5). The rest of this page is for changing a model.
 
 You need three models (small, medium, large) and, if possible, a fourth as judge. No code changes.
 
@@ -29,7 +29,7 @@ You need three models (small, medium, large) and, if possible, a fourth as judge
 ## How to choose
 
 - **Pick clear steps in estimated energy, not just size.** EcoLogits assumes that a model which fits on one GPU uses one GPU, so an 8B and a 30B model look almost the same (0.0009 and 0.0012 Wh for 10 tokens), while 70B is 0.0066 Wh. `check-models` warns when two neighbours are less than 1.5 times apart.
-- **Log-probabilities are required.** CERO's confidence step uses them.
+- **Log-probabilities are required.** They say how sure the model is of each word it writes, and CERO uses them to decide when to ask a larger model.
 - **Prefer open-weight models** with published parameter counts.
 - **Prefer models without hidden reasoning**, or turn it off. Reasoning tokens count as output and distort energy, latency and confidence.
 - **Run all three the same way**, all hosted or all local, so their energy is comparable.

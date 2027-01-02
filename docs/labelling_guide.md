@@ -1,5 +1,9 @@
 # Labelling guide
 
+CERO rates every question: how complex is it, and does it need a search? To check those ratings, two of us rated 200 practice questions by hand. These are the rules for that work. The result is in the [project log](project_log.md#11-rating-questions-by-hand).
+
+We both rated the first 50 questions, so that we could measure how much two people agree. If people do not agree, CERO cannot be expected to match them.
+
 File: `data/to_label.csv`, 200 questions. Open it in Excel, fill in the empty columns, and save it as **CSV UTF-8**.
 
 **Who labels what.** Choose person A and person B. Rows marked "A and B" (the first 50) are labelled by both, **without discussing them**. For the other rows either person fills in their own columns.
@@ -19,7 +23,7 @@ File: `data/to_label.csv`, 200 questions. Open it in Excel, fill in the empty co
 | 0 | No, it is common knowledge |
 | 1 | Yes, it needs looking up |
 
-"Common knowledge" was judged as: would most well-read college students in India know this without searching?
+We judged "common knowledge" as: would most well-read college students in India know this without searching?
 
 **Rules**
 

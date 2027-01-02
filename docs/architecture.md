@@ -1,5 +1,7 @@
 # Architecture
 
+This page shows how our program is built and why we built it this way.
+
 ```
 question
   └─ 1 classify ──── A: logistic regression on the query embedding (local)
@@ -10,6 +12,21 @@ question
   └─ 5 answer ────── mean token log-probability below the threshold → next larger model
   └─ 6 log ───────── one row per query, one per model call
 ```
+
+In plain words: CERO rates the question, searches for passages that may help, gives each model a score from its expected quality and energy, asks the best one, and asks a larger model if the answer looks unsure.
+
+**What our final settings use.** The program can do more than our tuned settings switch on:
+
+| Step | Built | Used in our final settings |
+|---|---|---|
+| Classify | A (on the laptop) and B (small model) | A |
+| Search | Can be skipped for easy questions | Always searches |
+| Title filter | Yes | Off |
+| HyDE | Yes | Never used on our 500 test questions |
+| Route | Weights for quality, energy, time and cost | Quality 0.7, energy 0.3, time and cost 0 |
+| Models | Small, medium, large | Small and large |
+
+Why each of these was chosen is in the [project log](project_log.md#7-second-settings-then-locking-them).
 
 | File in `cero/` | Job |
 |---|---|
@@ -24,14 +41,18 @@ question
 | `data.py` | Datasets, splits, label sheet |
 | `web/` | The FastAPI website |
 
-## Design choices
+## Our design choices, and why
 
-- **Replay is the real pipeline.** A cache-only gateway replaces the network, so the evaluation cannot drift from the website. `live-check` tests this.
-- **Calls are collected once.** Each question gets one classification, one HyDE passage, and an answer from each tier with no context, plain search and HyDE search: 11 calls.
-- **Freezing is enforced.** Test data stays locked until thresholds, models and settings are hashed and committed. Any later change blocks the test commands.
-- **Practice data decides which parts are used.** Training leaves out a model that clearly answers worse than a cheaper one (95% interval below zero). Tuning decides whether skipping the search, HyDE, and each classifier pay off.
-- **Tuning uses the same quality rule as the final test:** the pessimistic end of the F1 interval must stay within the margin, not just the average.
-- **Trained parts are JSON** in `artifacts/`, readable and safe to commit.
-- **Missing is not zero.** If one part of a total is unknown, the total is unknown.
+- **The evaluation uses the same code as the website.** We store every model reply and play it back ("replay"). The only difference is that replay reads from the store and never from the network. We could have written a separate evaluation script, but then the two could slowly drift apart. `live-check` tests that both give the same answers.
+- **We ask each model only once per question.** Each question gets one classification, one HyDE passage, and an answer from each of the three models without passages, with plain search and with HyDE search. That makes 11 calls. After that we can compare any settings without new calls, which saves time and the provider's energy.
+- **The program enforces the freeze.** Test data stays locked until thresholds, models and settings are fixed and fingerprinted (hashed). Any later change blocks the test commands. We did not want to depend on our own discipline.
+- **Practice data decides which parts are used.** Training leaves out a model that clearly answers worse than a cheaper one (95% interval below zero). Tuning decides whether skipping the search, HyDE, and each classifier pay off. We could have switched everything on because our synopsis names it, but some parts cost more than they give.
+- **Tuning uses the same quality rule as the final test.** The bad end of the F1 range must stay within the limit, not just the average.
+- **Trained parts are JSON files** in `artifacts/`. Anyone can read them, and they are safe to share, unlike Python's usual "pickle" files, which can run code when opened.
+- **Missing is not zero.** If one part of a total is unknown, the total is unknown. A zero would look like a real, very good value.
 
-Storage: `data/cero.db` (SQLite) holds the response cache, logs and energy profiles. `results/*.json` holds what the website shows. MLflow keeps a local history of runs in `data/mlflow.db`.
+## Where data is stored
+
+- `data/cero.db` (SQLite) holds the stored replies, logs and energy measurements.
+- `results/*.json` holds what the website shows.
+- `data/mlflow.db` (MLflow) keeps a local history of our runs.
