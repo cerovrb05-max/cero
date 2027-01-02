@@ -2,13 +2,16 @@
 
 The full story with reasons is in [docs/project_log.md](docs/project_log.md).
 
-## Final test, 2 January 2027: passed, before the judge's grading
+## Final test, 2 January 2027: passed
 
-- 500 test questions on the team's laptop. CERO: F1 0.706 and 14.374 mWh. Large only: 0.710 and 25.793 mWh (estimated model energy, 44% less).
-- Open: medium only scored 0.685 at 1.804 mWh, and its worst case is not checked yet. All scores fell from practice to test, cause unknown.
+- 500 test questions on the team's laptop. CERO: F1 0.706 and 14.374 mWh. Large only: 0.710 and 25.793 mWh (estimated model energy, 44% less). Worst case -0.013, limit -0.030. Holds in 27 of 27 energy settings.
+- Medium only (0.685, 1.804 mWh) breaks the 3-point rule in the worst case (-0.047), but is far cheaper, and CERO's F1 lead over it is not clear.
+- Losses: CERO is slower than large only, dense search beats hybrid on MS MARCO, HyDE did not clearly help.
+- About a third of the fall from practice to test is explained by harder questions and weaker search. The rest is not. All three model cards list HotpotQA as training data.
+- Results and stored answers are in git. Tables and limits: [docs/results_summary.md](docs/results_summary.md).
 - No retuning from here on.
 
-**Next**: the remaining evaluation commands are running on the laptop (judge, sensitivity, search on test questions, live check). Then add the result files.
+**Left for the team**: hand labels in `data/to_label.csv` (optional), the report, and the demo.
 
 ## Models chosen, 1 January 2027
 

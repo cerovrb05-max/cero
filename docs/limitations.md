@@ -11,5 +11,5 @@
 - **HotpotQA answers are a few words long.** A model writing long answers would shift the energy balance.
 - **Local energy is a batch average** that includes idle power, also of a graphics card that CERO's stages do not use. RAM power is always estimated.
 - **The practice saving is optimistic.** The settings were picked because they did best on those 200 questions. Only the test result counts.
-- **Practice questions come from HotpotQA's public training set,** which the models may have seen during their own training. We have not checked this. Test questions come from the validation set, so results may differ.
+- **Practice questions come from HotpotQA's public training set,** and the public cards of all three models list HotpotQA as training data. Practice scores were much higher than test scores ([details](results_summary.md#why-scores-fell-from-practice-to-test)). Test questions come from the validation part. The cards do not say which part was used, so we cannot rule out that the models saw those too.
 - **Small dev set.** 200 questions train the classifier and predictors and 200 tune the settings, so small differences are uncertain. We report confidence intervals.

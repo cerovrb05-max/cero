@@ -1,6 +1,128 @@
-# Results so far
+# Results summary
 
-Only real runs are listed here. The **final test has been run**: its first figures, before the judge's grading, are in [project_log.md](project_log.md#8-final-result-before-the-judges-grading). The full result files will be added here. Everything below comes from **practice (dev) questions**.
+Only real runs are listed here. The final test ran on the team's laptop on 2 January 2027, with settings frozen and [saved on GitHub](https://github.com/cerovrb05-max/cero/commit/03f9623) first. How we got here: [project_log.md](project_log.md).
+
+**How to read the numbers.** F1 is answer quality from 0 to 1. Energy is per question in mWh. Model energy is always an **estimate** (EcoLogits). Laptop energy has the processor **measured** with hardware counters, RAM estimated and the idle graphics card included. Ranges are 95% intervals. "Worst case" is the pessimistic end of the interval for the F1 change against large only.
+
+## The answer
+
+**CERO passes its success test.** On 500 test questions it used 44% less estimated model energy than always using the large model (43% with laptop energy added), and F1 fell by 0.4 points, 1.3 in the worst case. The limit was 3 points.
+
+Three things weaken that result and belong in the report:
+
+1. The medium model alone used about an eighth of CERO's model energy. It breaks the 3-point rule in the worst case, but CERO's F1 lead over it is not clear.
+2. CERO is slower than using the large model directly.
+3. Practice scores were much higher than test scores, and the models' makers list HotpotQA as training data.
+
+## Final test, 500 HotpotQA questions
+
+| Strategy | F1 | Exact match | Worst-case F1 change | Keeps the 3-point rule | Model energy (estimated) | Laptop energy |
+|---|---|---|---|---|---|---|
+| Large only | 0.710 (0.673 to 0.744) | 0.594 | | | 25.793 | 0.5412 |
+| Medium only | 0.685 (0.648 to 0.719) | 0.546 | -0.047 | **No** | 1.804 | 0.5412 |
+| Small only | 0.672 (0.631 to 0.709) | 0.556 | -0.063 | No | 0.421 | 0.5412 |
+| Static routing | 0.676 (0.638 to 0.711) | 0.546 | -0.056 | No | 2.252 | 0.5414 |
+| **CERO** | **0.706** (0.669 to 0.740) | **0.590** | **-0.013** | **Yes** | **14.374** | **0.5416** |
+| CERO, always retrieve | 0.706 | 0.590 | -0.013 | Yes | 14.374 | 0.5416 |
+
+The last two rows are equal because tuning chose to always search.
+
+| Strategy | Judge's relevance score, 1 to 5 | Time, average | Time, slowest 5% above | Carbon, mg CO2e | Passed to a larger model |
+|---|---|---|---|---|---|
+| Large only | 4.43 (4.35 to 4.51) | 0.86 s | 1.89 s | 12.18 | 0% |
+| Medium only | 4.47 (4.39 to 4.55) | 0.51 s | 0.83 s | 1.19 | 0% |
+| Small only | 4.39 (4.30 to 4.48) | 0.60 s | 1.19 s | 0.56 | 0% |
+| Static routing | 4.44 (4.35 to 4.52) | 0.61 s | 1.16 s | 1.39 | 0% |
+| **CERO** | 4.42 (4.34 to 4.51) | 1.01 s | 2.17 s | 6.95 | 46% |
+
+- **Success test:** less model energy, yes (11.42 mWh saved per question). Saving larger than the extra laptop energy, yes (0.0004 mWh extra). F1 within the limit, yes.
+- **Judge:** all strategies score about the same, so relevance does not separate them. The judge (Qwen4 35B) rates whether an answer addresses the question, not whether it is true. 24 of its 765 replies were unreadable and are left out. Its own energy, 263.5 mWh in total, is a cost of testing and is not charged to any strategy.
+- **Time:** CERO took 0.15 s longer than large only on average (0.08 to 0.21), because 46% of questions ask two models. API times are noisy.
+- **Cost:** nothing was paid.
+
+## Is the medium model alone the better deal?
+
+By our rule, no. By energy alone, yes.
+
+| Comparison on the same 500 questions | F1 difference | Exact match difference |
+|---|---|---|
+| Medium against large | -0.024 (-0.047 to -0.002) | -0.048 (-0.078 to -0.018) |
+| CERO against large | -0.004 (-0.013 to 0.004) | -0.004 (-0.014 to 0.006) |
+| CERO against medium | +0.020 (-0.002 to 0.044), **not clear** | +0.044 (0.014 to 0.074), clear |
+| Medium against small | +0.014 (-0.012 to 0.039), not clear | |
+
+- Medium could be up to 4.7 points worse than large, so it **breaks the 3-point rule** that was fixed before the test. CERO is the only cheaper strategy that keeps it.
+- Medium uses 93% less model energy than large; CERO uses 44% less. With a looser limit of 5 points, medium only would have been the better choice.
+- CERO left medium out because it was clearly worse than small on practice questions. On the test questions it was not. We did not change anything after seeing this.
+
+The comparisons against medium were made after the test, so treat them as observations and not as planned tests.
+
+## Why scores fell from practice to test
+
+Large with search scored 0.915 on all 400 practice questions and 0.710 on the test, a fall of 0.205. We compared the stored answers:
+
+| Large model, with search | F1 |
+|---|---|
+| All practice questions | 0.915 |
+| Only "hard" ones, as all test questions are hard | 0.902 |
+| Same mix of question types as the test (78% need two linked facts) | 0.882 |
+| Same share of questions where search found both paragraphs | 0.846 |
+| Test | 0.710 |
+
+- **About a third is explained:** the test questions are harder, and search found both needed paragraphs less often (69% of questions, against 83% in practice).
+- **The rest, 0.137 (0.079 to 0.193), is not explained** by these differences. For small, 0.081 (0.021 to 0.142) is left. For medium nothing is left.
+- **Likely suspect:** the public model cards of [small](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16), [medium](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16) and [large](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16) all list HotpotQA among their training datasets. Our practice questions come from its public training part. The test questions come from its validation part.
+- **Not proven.** The cards do not say which part was used. Two findings speak against a simple "it remembered the answers": without search, large shows no gap left after the same matching (0.004), and medium shows none with search either.
+- **What it means:** trust the test numbers, not the practice ones. We cannot rule out that the models have seen test questions too.
+
+## How sure is the energy result?
+
+EcoLogits estimates could be wrong, so we repeated the test with each model's energy at 0.5, 1 and 1.5 times the estimate, in all 27 combinations.
+
+- **CERO passes in 27 of 27.** The saving ranges from 34% to 46%.
+- Other router weights change little: four of the five settings tried gave F1 0.706 and about 14.3 to 14.4 mWh. Giving quality a weight of 0.9 gave F1 0.709 at 18.0 mWh.
+- **Replay check:** 20 of 20 test questions run live took the same path and gave the same answer as the stored run.
+- The main table was also recomputed from the stored answers on a second machine, and F1, exact match and energy matched.
+
+## Search on test questions
+
+**HotpotQA**, 500 questions, 8,741 passages.
+
+| Method | Facts found in top 5 | Both paragraphs in top 5 | Against hybrid |
+|---|---|---|---|
+| BM25 (keywords) | 0.719 (0.691 to 0.745) | 0.490 | Worse, a real difference |
+| Dense (meaning) | 0.856 (0.834 to 0.878) | 0.726 | No clear difference |
+| Hybrid (both, used by CERO) | 0.841 (0.817 to 0.862) | 0.694 | |
+| Hybrid + title filter | 0.648 (0.620 to 0.675) | 0.374 | Worse, a real difference |
+
+**MS MARCO**, 500 questions, 50,000 passages.
+
+| Method | nDCG@10 | MRR@10 | Recall@10 | Against hybrid |
+|---|---|---|---|---|
+| BM25 | 0.522 (0.494 to 0.552) | 0.434 | 0.816 | Worse, a real difference |
+| Dense | 0.716 (0.691 to 0.741) | 0.639 | 0.964 | **Better, a real difference** |
+| Hybrid | 0.640 (0.614 to 0.666) | 0.552 | 0.928 | |
+| Hybrid + HyDE when needed (11%) | 0.639 | 0.550 | 0.928 | No clear difference |
+| Hybrid + HyDE always | 0.648 | 0.562 | 0.926 | No clear difference |
+
+- **Hybrid search is not the best method here**, as on the practice questions. Dense alone does as well or better.
+- **HyDE did not clearly help**, and always using it costs about 5.6 mWh per question (estimated).
+
+## Limitations to state in the report
+
+- Model energy is estimated from output length and model size. It ignores input, so the cost of reading the retrieved passages is hidden.
+- CERO's "always search" and "small and large only" came from tuning. Most of the routing is done by the small model's confidence, not by question difficulty, which differs from the synopsis.
+- The result holds for short-answer HotpotQA questions and these three models. It may not hold elsewhere.
+- The 200 questions in `data/to_label.csv` have no hand labels, so classifier accuracy against people is not reported.
+- The full list is in [limitations.md](limitations.md).
+
+## Files
+
+Everything above comes from `results/`. `data/cache_export.jsonl.gz` holds 10,167 stored model replies, so the HotpotQA results can be rebuilt without new model calls. Every stored question comes from the datasets; none was typed by a person. The 500 HyDE passages for MS MARCO questions are left out, because Microsoft's terms restrict that dataset.
+
+---
+
+# Practice results (not for the conclusion)
 
 ## Models on practice questions (1 January 2027)
 
@@ -17,7 +139,7 @@ Only real runs are listed here. The **final test has been run**: its first figur
 
 ## Tuning on practice questions
 
-200 questions. Energy is measured laptop energy plus estimated API energy, added only to compare settings. This run used the team's stored answers and laptop energy, replayed on a cloud machine. The laptop's own `tune` run is the one to report.
+200 questions. Energy is measured laptop energy plus estimated API energy, added only to compare settings. This run used the team's stored answers and laptop energy, replayed on a cloud machine. The laptop's own `tune` run gave the same figures for the current tuning.
 
 | Setting | F1 | Worst case against large | Energy per question | Saving |
 |---|---|---|---|---|
@@ -54,18 +176,6 @@ What this means:
 - **The title filter hurts, so it is off.** HotpotQA questions often name only one of the two articles they need, and the filter removes the other.
 - BGE's training data may include these datasets, which would favour dense search. We have not checked this.
 
-## Local energy
+## Laptop energy per stage
 
-Measured on a **4-core cloud machine** (Intel Xeon 2.10 GHz, Linux), not on our laptop. CPU energy is **estimated from CPU load**, because that machine has no readable energy counters. RAM is estimated too. Each value is a batch average per query and includes idle power.
-
-| Stage | Energy per query | Time per query |
-|---|---|---|
-| Embed the question | 0.118 mWh | 16.3 ms |
-| BM25 search | 0.060 mWh | 18.3 ms |
-| Dense search | 0.0015 mWh | 0.45 ms |
-| **One hybrid search (sum)** | **0.179 mWh** | **35.1 ms** |
-| Embed a HyDE passage (only when HyDE runs) | 0.235 mWh | 32.6 ms |
-
-RAM is a large part of this, and most of the BM25 figure: CodeCarbon assumes a fixed RAM power of about 10 W on that machine.
-
-Rerun `python -m cero measure-local` on the laptop. These values must not be reported as the laptop's.
+The final figures use the team's laptop: 0.5412 mWh for one question's search, of which BM25 is 0.204 mWh and embedding plus dense search 0.337 mWh. Routing adds 0.0004 mWh. An earlier measurement on a cloud machine (0.179 mWh, estimated from CPU load) is not used.

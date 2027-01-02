@@ -1,0 +1,148 @@
+{
+  "created_at": "2027-01-02T05:10:10Z",
+  "n": 20,
+  "same_answer": 20,
+  "same_path": 20,
+  "rows": [
+    {
+      "qid": "5ae22b8d554299234fd0440f",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 1.0,
+      "f1_replay": 1.0
+    },
+    {
+      "qid": "5a77c0c05542995d831812a1",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 1.0,
+      "f1_replay": 1.0
+    },
+    {
+      "qid": "5ae2dd2055429928c423950d",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 1.0,
+      "f1_replay": 1.0
+    },
+    {
+      "qid": "5adcecbd5542992c1e3a24b7",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 0.0,
+      "f1_replay": 0.0
+    },
+    {
+      "qid": "5a7c634c55429907fabeef79",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 1.0,
+      "f1_replay": 1.0
+    },
+    {
+      "qid": "5ade5e335542992fa25da766",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 0.6666666666666666,
+      "f1_replay": 0.6666666666666666
+    },
+    {
+      "qid": "5a886098554299206df2b248",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 1.0,
+      "f1_replay": 1.0
+    },
+    {
+      "qid": "5ae363ff5542992f92d822bc",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 1.0,
+      "f1_replay": 1.0
+    },
+    {
+      "qid": "5a734acf5542991f9a20c6ec",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 1.0,
+      "f1_replay": 1.0
+    },
+    {
+      "qid": "5a7fa97d5542994857a767a9",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 1.0,
+      "f1_replay": 1.0
+    },
+    {
+      "qid": "5ab288a05542993be8fa993b",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 0.0,
+      "f1_replay": 0.0
+    },
+    {
+      "qid": "5a72f45a5542992359bc31e6",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 1.0,
+      "f1_replay": 1.0
+    },
+    {
+      "qid": "5a7a2ec35542990783324eae",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 0.5,
+      "f1_replay": 0.5
+    },
+    {
+      "qid": "5a7e6c725542991319bc94a4",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 1.0,
+      "f1_replay": 1.0
+    },
+    {
+      "qid": "5ab5cdb85542997d4ad1f1e0",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 1.0,
+      "f1_replay": 1.0
+    },
+    {
+      "qid": "5ac39844554299741d48a2ac",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 1.0,
+      "f1_replay": 1.0
+    },
+    {
+      "qid": "5ae4cda05542990ba0bbb148",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 0.2631578947368421,
+      "f1_replay": 0.2631578947368421
+    },
+    {
+      "qid": "5ab9ccef55429955dce3ed86",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 1.0,
+      "f1_replay": 1.0
+    },
+    {
+      "qid": "5a7e08b55542997cc2c474fe",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 1.0,
+      "f1_replay": 1.0
+    },
+    {
+      "qid": "5ab502ae5542991779162d4c",
+      "same_answer": true,
+      "same_path": true,
+      "f1_live": 0.16666666666666666,
+      "f1_replay": 0.16666666666666666
+    }
+  ]
+}

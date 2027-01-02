@@ -6,7 +6,7 @@ What we did, what came out, what we decided and why, in date order. It uses only
 
 ## Where we are (2 January 2027)
 
-CERO **passed** its final test on 500 questions, before the judge's grading: F1 0.706 against 0.710 for always using the large model, with about 44% less estimated model energy. Two [open points](#open-points) matter for the report.
+CERO **passed** its final test on 500 questions: F1 0.706 against 0.710 for always using the large model, with about 44% less estimated model energy. All planned evaluation is done. Full tables: [results_summary.md](results_summary.md). See also [what the test left open](#open-points).
 
 ## 29 December 2026: plan and build without models
 
@@ -100,13 +100,31 @@ CERO **passed** its final test on 500 questions, before the judge's grading: F1 
 - The last two rows are equal because tuning chose to always search.
 - **Decided:** no retuning, whatever the remaining results show, because the test questions have now been used.
 
+### 9. Judge, sensitivity, search and live check
+- **Done:** the remaining evaluation commands ran on the team's laptop.
+
+| Check | Result |
+|---|---|
+| Judge's relevance score, 1 to 5 | Large 4.43, medium 4.47, small 4.39, CERO 4.42: no clear differences. 24 of 765 replies were unreadable |
+| Energy estimates changed by 0.5 to 1.5 times | CERO still passes in 27 of 27 combinations, saving 34% to 46% |
+| HyDE on MS MARCO | nDCG@10 0.648 against 0.640 without it: no clear help |
+| Dense search against hybrid on MS MARCO | 0.716 against 0.640: dense is better |
+| Live run against stored run | 20 of 20 questions gave the same path and the same answer |
+
+- **Losses, plainly:** CERO is slower than large only (1.01 against 0.86 seconds on average), hybrid search is not the best method, and HyDE did not clearly help.
+- **Decided:** the settings stay as they were. The test questions have been used, so changing anything now would make the result unfair.
+
+### 10. Checking the results and answering the open questions
+- **Done:** the main table was recomputed from the stored answers on a second machine and matched. All 10,667 stored replies were checked: every question comes from the datasets, none was typed by a person.
+- **Decided:** put 10,167 stored replies on GitHub so that others can rebuild the results. The 500 about MS MARCO questions stay out, because Microsoft's terms restrict that dataset.
+- **Medium only:** its worst-case F1 change is -0.047, so it breaks the 3-point rule. CERO's is -0.013.
+- **Fall from practice to test:** about a third comes from harder questions and weaker search on the test set. The rest is unexplained. All three models' public cards list HotpotQA as training data, and the practice questions come from its public training part. That is a likely cause, but not proven.
+- **Detail:** [results_summary.md](results_summary.md#why-scores-fell-from-practice-to-test)
+
 ## Open points
 
-1. **Medium only may be the better deal.** It scored 2.5 points below large on average, with about an eighth of CERO's estimated model energy. Whether it also stays within the 3-point limit in the worst case **is still to be checked**. CERO was closer to large (0.4 points below). On the test questions medium scored higher than small in F1, the opposite of the practice questions that led CERO to leave it out.
-2. **All scores fell from practice to test.** Large scored 0.934 on the practice questions used for tuning and 0.710 on the test. **The cause is not known yet.** The practice questions come from HotpotQA's public training set, which the models may have seen, but that is unproven.
+1. **Medium only is far cheaper.** It uses about an eighth of CERO's model energy, and CERO's F1 lead over it (2.0 points) is not clear. Medium loses only because the 3-point limit was fixed in advance. Say this in the report.
+2. **Part of the fall from practice to test is unproven,** as described in step 10. Use the test numbers, not the practice ones.
+3. **No hand labels yet.** The 200 questions in `data/to_label.csv` are not labelled, so classifier accuracy against people is not reported.
 
-## Still to come
-
-- The judge's grading, the sensitivity analysis, the search comparison on test questions and the live check are running on the laptop. The full result files follow.
-- The 200 questions in `data/to_label.csv` have no hand labels yet, so classifier accuracy against hand labels is not reported.
-- General limits of the method: [limitations.md](limitations.md)
+General limits of the method: [limitations.md](limitations.md)
