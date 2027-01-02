@@ -53,7 +53,7 @@ More detail: [build_prompt.md](build_prompt.md), [deviations.md](deviations.md)
 
 ### 2. Building everything that needs no AI model
 
-**What we did.** We built the search, the question rating, the part that chooses a model (the router), the evaluation, the website and automatic tests. We did this with an AI coding assistant.
+**What we did.** We built the search, the question rating, the part that chooses a model (the router), the evaluation, the website and automatic tests.
 
 We used two public sets of questions:
 

@@ -85,8 +85,6 @@ The full story, with every decision and its reasons, is in the [project log](doc
 | [labelling_guide.md](docs/labelling_guide.md) | How we rated 200 questions by hand |
 | [PROGRESS.md](PROGRESS.md) | Short status of each part |
 
-We built CERO with the help of an AI coding assistant (Claude). Our instructions to it are in [docs/build_prompt.md](docs/build_prompt.md).
-
 ---
 
 ## Quick start on Windows
