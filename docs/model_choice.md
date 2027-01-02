@@ -26,8 +26,8 @@ GLM-5.3-Flash was the first pick, because many free accounts are refused Nemotro
 ## Checked on our key
 | Point | Small | Medium | Large | Judge |
 |---|---|---|---|---|
-| Answers, with log-probabilities | yes, 0.76 s | yes, 0.38 s | yes, 0.4 s | not tested yet |
-| Thinking switched off | yes | yes | yes | not tested yet |
+| Answers, with log-probabilities | yes, 0.76 s | yes, 0.38 s | yes, 0.4 s | passed later the same day |
+| Thinking switched off | yes | yes | yes | passed later the same day |
 
 These are a few short questions, not a load test.
 

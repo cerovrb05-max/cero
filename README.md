@@ -1,6 +1,6 @@
 # CERO: Carbon and Energy Routing Optimizer
 
-CERO answers each question with the smallest language model that is good enough. It looks things up only when needed, moves to a larger model when confidence is low, and logs quality, latency, cost, energy and carbon for every query.
+CERO answers each question with the smallest language model that is good enough. It searches for background text before answering, moves to a larger model when confidence is low, and logs quality, latency, cost, energy and carbon for every query.
 
 **The question it tests:** does this use less energy than always using the large model, after paying for its own overhead, without an unacceptable drop in answer quality? "No" or "only sometimes" are valid answers.
 
