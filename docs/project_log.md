@@ -10,7 +10,7 @@ Large AI language models give good answers but use a lot of energy. Small ones u
 
 ## Where we are (2 January 2027)
 
-**CERO passed its final test** on 500 questions. It used about 44% less model energy (an estimate) than always using the large model. Its answer score was 0.706, against 0.710 for the large model. All planned testing is done. Some [open points](#open-points) must be mentioned in the report.
+**CERO passed its final test** on 500 questions. It used about 44% less model energy (an estimate) than always using the large model. Its answer score was 0.706, against 0.710 for the large model. All planned testing is done, including the check against questions rated by hand. Some [open points](#open-points) must be mentioned in the report.
 
 ## Words and numbers used here
 
@@ -211,12 +211,39 @@ The last two rows are the same because the chosen settings always search.
 
 More detail: [results_summary.md](results_summary.md#why-scores-fell-from-practice-to-test)
 
+### 11. Rating questions by hand
+
+**What we did.** CERO's laptop program rates each question: how complex is it, and does it need a search? To check those ratings, two people from the team rated 200 practice questions by hand. Person A did questions 1 to 125. Person B did 1 to 50 and 126 to 200. So both rated the first 50, without discussing them, as our guide asks.
+
+**What we decided, and why**
+
+- **What "common knowledge" means.** The questions are mostly about Western topics, and the two people are engineering students in India. So they asked: would most well-read college students in India know this without searching? Another country's students could give other answers.
+- **No label was changed.** We could have discussed the differences and made the two sheets match. We did not, because disagreement is itself a result.
+
+**What came out: do the two people agree?**
+
+| On the 50 questions both rated | Same answer | Agreement beyond luck (kappa: 1 = perfect, 0 = only luck) |
+|---|---|---|
+| How complex is it? | 72% | 0.53, moderate |
+| Does it need a search? | 48% | -0.07, no better than luck |
+
+**What came out: does CERO agree with the people?** No.
+
+- **Needs a search:** CERO is right about half the time (0.50), like tossing a coin. This tells us very little, because the two people did not agree with each other either.
+- **Complexity:** CERO is off by 0.38 on average, on a scale from 0 to 1. Always saying "0.5" would be off by only 0.19.
+
+**Why, as far as we know.** CERO learned its ratings from which model answered a question correctly. People counted the steps needed. These are different things. Also, 145 of the 200 questions had been used to train CERO's rating program, though never with the hand labels. On the other 55 the picture is the same.
+
+**What it means.** The final test result stays the same, because CERO always searches and mostly relies on the small model's confidence. But rating the question first, an important idea in our synopsis, did not work well here. Say so in the report.
+
+More detail: [results_summary.md](results_summary.md#hand-labels-how-well-does-cero-rate-questions)
+
 ---
 
 ## Open points
 
 1. **Always using medium is far cheaper.** It needs about an eighth of CERO's model energy. CERO's F1 is 2.0 points higher, but that lead is small enough to be luck. Medium loses only because we fixed the 3-point limit in advance. Say this openly in the report.
 2. **Part of the fall from practice to test is not explained** (step 10). Quote the test scores in the report, not the practice scores.
-3. **The 200 questions in `data/to_label.csv` are not labelled yet.** People should rate by hand how difficult they are and whether they need a search. Until then, we cannot say how often CERO's own ratings agree with people.
+3. **CERO's own question ratings do not match people's ratings** (step 11). The saving comes from the small model's confidence, not from rating the question first.
 
 The general limits of our method are in [limitations.md](limitations.md).

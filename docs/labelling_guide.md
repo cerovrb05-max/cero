@@ -19,6 +19,8 @@ File: `data/to_label.csv`, 200 questions. Open it in Excel, fill in the empty co
 | 0 | No, it is common knowledge |
 | 1 | Yes, it needs looking up |
 
+"Common knowledge" was judged as: would most well-read college students in India know this without searching?
+
 **Rules**
 
 - Judge the question itself, not whether you happen to know the answer. Do not search for it.

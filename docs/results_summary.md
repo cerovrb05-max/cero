@@ -108,12 +108,41 @@ EcoLogits estimates could be wrong, so we repeated the test with each model's en
 - **Hybrid search is not the best method here**, as on the practice questions. Dense alone does as well or better.
 - **HyDE did not clearly help**, and always using it costs about 5.6 mWh per question (estimated).
 
+## Hand labels: how well does CERO rate questions?
+
+Two people from the team, engineering students in India, labelled 200 practice questions by hand. They rated how complex each question is (0, 0.5 or 1) and whether it needs a search. "Common knowledge" meant: would most well-read college students in India know this without searching? Person A labelled rows 1 to 125, person B rows 1 to 50 and 126 to 200. No label was changed afterwards.
+
+**Do the two people agree?** Both labelled the first 50 questions. Kappa is agreement after taking out luck: 1 is perfect, 0 is no better than chance.
+
+| | Same answer | Kappa |
+|---|---|---|
+| Complexity | 72% | 0.53 (0.30 to 0.73), moderate |
+| Needs a search | 48% | -0.07 (-0.33 to 0.21), **no better than chance** |
+
+**Does CERO agree with the people?** CERO's final settings use the laptop classifier. The model-based one was not chosen.
+
+| All 200 questions | Laptop classifier | Small model as classifier | Always the same answer |
+|---|---|---|---|
+| Needs a search: balanced accuracy | 0.50 (0.42 to 0.57) | 0.53 (0.48 to 0.59) | 0.50 |
+| Complexity: average error (lower is better) | 0.38 | 0.47 | **0.19** |
+| Complexity: rank correlation (0 = no link) | -0.06 (-0.21 to 0.07) | 0.15 (0.03 to 0.27) | |
+
+"Always the same answer" means always saying 0.5 for complexity, and always saying "search" (or never).
+
+- **CERO's classifier does not match the people.** On both questions it does no better than a fixed answer.
+- **The search comparison means very little,** because the two people did not agree with each other either.
+- **Part of the gap is expected.** The classifier never saw hand labels. It learned from which model answered correctly, which is not the same as how many steps a person counts.
+- **Overlap with training:** 145 of the 200 questions were also used to train the laptop classifier (without the hand labels). On the other 55 the result is no clearer: balanced accuracy 0.56 (0.43 to 0.69), average error 0.32 against 0.15 for always saying 0.5.
+- **The final test result does not change.** CERO always searches, and mostly the small model's confidence decides who answers. But it confirms that the "rate the question first" part of the synopsis did not work well here.
+
+`python -m cero labels` prints slightly different agreement for complexity (0.495), because person B also rated the complexity of five questions outside the planned 50. Where both people labelled a question, the comparison uses person A's label.
+
 ## Limitations to state in the report
 
 - Model energy is estimated from output length and model size. It ignores input, so the cost of reading the retrieved passages is hidden.
 - CERO's "always search" and "small and large only" came from tuning. Most of the routing is done by the small model's confidence, not by question difficulty, which differs from the synopsis.
 - The result holds for short-answer HotpotQA questions and these three models. It may not hold elsewhere.
-- The 200 questions in `data/to_label.csv` have no hand labels, so classifier accuracy against people is not reported.
+- CERO's own question ratings do not match hand labels, and the two people did not agree on which questions need a search.
 - The full list is in [limitations.md](limitations.md).
 
 ## Files

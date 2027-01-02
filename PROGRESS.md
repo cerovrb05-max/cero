@@ -12,7 +12,12 @@ The full story with reasons is in [docs/project_log.md](docs/project_log.md).
 - No retuning from here on.
 - Wording fix: the Method page now says that the final settings always search.
 
-**Left for the team**: hand labels in `data/to_label.csv` (optional), the report, and the demo.
+## Hand labels, 2 January 2027: done
+
+- 200 of 200 questions labelled, the first 50 by both people. Agreement: complexity kappa 0.53, needs a search -0.07 (no better than chance).
+- CERO's classifier does not match the labels: balanced accuracy 0.50 on search, average error 0.38 on complexity (always saying 0.5 gives 0.19). 145 of the 200 questions were in its training half.
+
+**Left for the team**: the report and the demo.
 
 ## Models chosen, 1 January 2027
 
@@ -40,7 +45,7 @@ The full story with reasons is in [docs/project_log.md](docs/project_log.md).
 - Local energy per stage with CodeCarbon.
 - Classifiers A and B, HyDE, router (table and per-query version), confidence, escalation, cache, replay, statistics, sensitivity. **Tested with fake models inside `tests/` only.** They have never run with a real model.
 - Website: all five pages, checked in Chrome at desktop and phone width. Without models it shows real search results and "No model configured".
-- `data/to_label.csv`: 200 questions ready for hand labels. None are labelled yet.
+- `data/to_label.csv`: 200 questions for hand labels (finished on 2 January 2027).
 
 **Real numbers so far** (details in `docs/results_summary.md`)
 - HotpotQA fact recall@5: BM25 0.769, dense 0.919, hybrid 0.918.
