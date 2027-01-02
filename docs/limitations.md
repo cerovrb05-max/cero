@@ -2,11 +2,19 @@
 
 These are the things our results cannot show, or could get wrong. We list them so that nobody reads more into our numbers than they can carry.
 
+## Where our result falls short
+
+- **Always using the medium model is far cheaper.** It needs about an eighth of CERO's model energy. CERO's F1 is 2.0 points higher, but this lead is not statistically clear. Medium loses only because it breaks the 3-point limit in the worst case, and we fixed that limit in advance ([details](results_summary.md#is-the-medium-model-alone-the-better-deal)).
+- **CERO is slower** than always using the large model: 1.01 against 0.86 seconds on average.
+- **Scores fell from practice to test** (large: 0.915 to 0.710). We can explain about a third of the fall ([details](results_summary.md#why-scores-fell-from-practice-to-test)).
+- **Rating the question first did not work well.** The complexity ratings are weak. Against 200 questions rated by two of us, they are no better than a fixed answer. Mostly the small model's confidence decides which model answers, not the complexity. So our second objective, adaptive routing by complexity, is only partly met.
+- **The router uses energy only, not carbon.** For hosted models we use one carbon value per kWh, so carbon would rank them the same way.
+
 ## Energy, carbon, time and cost
 
-- **Model energy is an estimate.** It ignores input tokens, so the energy for reading the passages we send is hidden. It also assumes hardware that the provider may not use.
+- **Model energy is an estimate,** because we cannot measure NVIDIA's computers. We repeated our test with the estimates halved and raised by half, and CERO passed in all 27 combinations. The estimate ignores input tokens, so the energy for reading the passages we send is hidden. It also assumes hardware that the provider may not use.
 - **We do not know where the provider's servers are.** So we assume a world-average electricity grid for carbon.
-- **Laptop energy is an average, not a live reading per question.** It includes idle power, also of a graphics card that CERO does not use. The memory's share is always estimated.
+- **Laptop energy is an average measured in advance, not a live reading per question,** because one search is too short to measure. It includes idle power, also of a graphics card that CERO does not use. The memory's share is always estimated.
 - **Response times come from shared servers** and change from moment to moment. We leave out waiting times caused by request limits.
 - **Costs are reference prices** that nobody paid.
 

@@ -4,7 +4,7 @@ CERO is our B.E. major project. Large AI language models give good answers but u
 
 **Our question:** does this use less energy than always using the large model, after paying for CERO's own extra work, while the answers stay almost as good?
 
-**Our answer: yes, on our test.** On 500 questions that we had not used before, CERO used about **44% less model energy** (an estimate). Its answer score was 0.706, against 0.710 for always using the large model. The result also has weak points, and we list them [below](#where-the-result-falls-short).
+**Our answer: yes, on our test.** On 500 questions that we had not used before, CERO used about **44% less model energy** (an estimate). Its answer score was 0.706, against 0.710 for always using the large model. The limits of this result are in [docs/limitations.md](docs/limitations.md).
 
 ![Two bar charts. Answer quality is almost the same for CERO and always large. CERO uses 14.4 mWh per question and always large 25.8 mWh.](docs/charts/main_result.png)
 
@@ -42,21 +42,11 @@ All tables and charts: [docs/results_summary.md](docs/results_summary.md).
 
 ## How we meet the three objectives of our synopsis
 
-| Objective | What we built | Result | What falls short |
-|---|---|---|---|
-| **1. Monitoring framework:** measure and estimate the energy and carbon of LLM queries in real time | Every question is logged with its model energy, laptop energy, carbon, time and cost. The website shows them as soon as the answer arrives | **Met, with limits.** Model energy is calculated for each question. On our laptop, the processor's energy is read from hardware counters | Model energy is an estimate, because we cannot measure NVIDIA's computers. Laptop energy is an average measured in advance, because one search is too short to measure. RAM is estimated |
-| **2. Adaptive routing:** choose the model by complexity, estimated footprint and required quality | A router that weighs expected quality against estimated energy, with a minimum quality, plus a confidence check that moves to a larger model | **Partly met.** Routing works: 50% of answers came from the small model and 50% from the large one | The complexity ratings are weak and do not match ratings by people. Mostly the small model's confidence decides. The router uses energy only. For hosted models we use one carbon value per kWh, so carbon would rank them the same way |
-| **3. Impact reduction:** cut unnecessary energy and carbon while keeping the target quality | A success rule fixed before the test: F1 may drop by at most 3 points, even in the worst case | **Met on our test.** 44% less model energy and 43% less carbon in total. F1 fell by 0.4 points, 1.3 in the worst case | Always medium uses far less energy, but breaks the 3-point rule |
-
-## Where the result falls short
-
-- **Always medium is far cheaper.** It needs about an eighth of CERO's model energy. CERO's F1 is 2.0 points higher, but this lead is not statistically clear. Medium loses only because we fixed the 3-point limit in advance.
-- **CERO is slower** than always using the large model: 1.01 against 0.86 seconds on average.
-- **Scores fell from practice to test** (large: 0.915 to 0.710). We can explain about a third of the fall.
-- **Rating the question first did not work well.** Against 200 questions rated by two people from our team, CERO's ratings are no better than a fixed answer.
-- **Model energy is an estimate.** We repeated the test with the estimates halved and raised by half. CERO passed in all 27 combinations.
-
-All limits: [docs/limitations.md](docs/limitations.md).
+| Objective | What we built | Result |
+|---|---|---|
+| **1. Monitoring framework:** measure and estimate the energy and carbon of LLM queries in real time | Every question is logged with its model energy, laptop energy, carbon, time and cost. The website shows them as soon as the answer arrives | **Met, with limits.** Model energy is estimated for each question. On our laptop, the processor's energy is read from hardware counters |
+| **2. Adaptive routing:** choose the model by complexity, estimated footprint and required quality | A router that weighs expected quality against estimated energy, with a minimum quality, plus a confidence check that moves to a larger model | **Partly met.** Routing works: 50% of answers came from the small model and 50% from the large one |
+| **3. Impact reduction:** cut unnecessary energy and carbon while keeping the target quality | A success rule fixed before the test: F1 may drop by at most 3 points, even in the worst case | **Met on our test.** 44% less model energy and 43% less carbon in total. F1 fell by 0.4 points, 1.3 in the worst case |
 
 ## Our main decisions
 
