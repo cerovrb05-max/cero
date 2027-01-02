@@ -6,7 +6,7 @@
 <h2>What happens to a query</h2>
 <ol>
 <li><strong>Classify.</strong> Score how complex the question is and how much it needs looking up.</li>
-<li><strong>Search, only if needed.</strong> Keyword search (BM25) and meaning-based search each find 50 passages. Their rankings are merged and the best {{ cfg["retrieval"]["top_k"] }} are kept.</li>
+<li><strong>Search.</strong> The final settings always search, because skipping it made answers worse on practice questions. Keyword search (BM25) and meaning-based search each find 50 passages. Their rankings are merged and the best {{ cfg["retrieval"]["top_k"] }} are kept.</li>
 <li><strong>HyDE, only if needed.</strong> For complex or very short questions, or when the first search looks weak, the small model writes a passage that might answer the question, and CERO searches again with it.</li>
 <li><strong>Route.</strong> Each model size gets a score from expected quality, energy, latency and cost. The lowest score above a minimum quality wins.</li>
 <li><strong>Escalate.</strong> If the model's own token probabilities show low confidence, the next larger model answers instead. Every attempt is counted.</li>

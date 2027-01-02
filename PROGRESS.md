@@ -10,6 +10,7 @@ The full story with reasons is in [docs/project_log.md](docs/project_log.md).
 - About a third of the fall from practice to test is explained by harder questions and weaker search. The rest is not. All three model cards list HotpotQA as training data.
 - Results and stored answers are in git. Tables and limits: [docs/results_summary.md](docs/results_summary.md).
 - No retuning from here on.
+- Wording fix: the Method page now says that the final settings always search.
 
 **Left for the team**: hand labels in `data/to_label.csv` (optional), the report, and the demo.
 
