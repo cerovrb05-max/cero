@@ -1,6 +1,6 @@
 # Results so far
 
-Only real runs are listed here. Answer, routing and API-energy results so far come from **practice (dev) questions only**. They are not final results: the test questions have not been used.
+Only real runs are listed here. The **final test has been run**: its first figures, before the judge's grading, are in [project_log.md](project_log.md#8-final-result-before-the-judges-grading). The full result files will be added here. Everything below comes from **practice (dev) questions**.
 
 ## Models on practice questions (1 January 2027)
 

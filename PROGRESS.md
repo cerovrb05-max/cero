@@ -1,9 +1,19 @@
 # Progress
 
+The full story with reasons is in [docs/project_log.md](docs/project_log.md).
+
+## Final test, 2 January 2027: passed, before the judge's grading
+
+- 500 test questions on the team's laptop. CERO: F1 0.706 and 14.374 mWh. Large only: 0.710 and 25.793 mWh (estimated model energy, 44% less).
+- Open: medium only scored 0.685 at 1.804 mWh, and its worst case is not checked yet. All scores fell from practice to test, cause unknown.
+- No retuning from here on.
+
+**Next**: the remaining evaluation commands are running on the laptop (judge, sensitivity, search on test questions, live check). Then add the result files.
+
 ## Models chosen, 1 January 2027
 
 - All four slots are filled with models on NVIDIA's free hosted API. Reasons and open points: `docs/model_choice.md`.
-- On the team's laptop, small, medium and large all answer with log-probabilities in under a second. The judge is not tested yet.
+- On the team's laptop, small, medium and large all answer with log-probabilities in under a second. The judge passed later the same day.
 - GLM-5.3-Flash was the first large model but timed out. `find-large` tried five; only Nemotron 3 Ultra answered, so it now fills the slot.
 - `check-models` says what it waits for and gives up after two tries.
 - Local energy: CodeCarbon also counts a readable graphics card. It stays in the total, and the label, `measure-local` and the docs now say so.
@@ -17,8 +27,6 @@
 - The team's guide accepts an F1 drop of up to 3 points.
 
 - **Frozen on the laptop on 1 January 2027, 18:28 UTC**, before any test question was run: small and large, always search, classifier A with the per-question predictor, no HyDE. F1 0.921 on practice questions, worst case -0.028, 51% saved. The files are in `artifacts/`. Nothing in `artifacts/` or `config/` may change now.
-
-**Next**: `collect --split test`, `evaluate`, `sensitivity`.
 
 ## Part A, 29 December 2026: finished
 
@@ -41,4 +49,3 @@
 - Local energy on the laptop: run `measure-local` there.
 - Test-split search results wait until settings are frozen.
 
-**Next (Part B)**: fill the slots (`docs/adding_models.md`), run `check-models`, agree on the models, then collect, train, tune, freeze and evaluate.

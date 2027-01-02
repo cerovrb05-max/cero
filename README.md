@@ -4,7 +4,7 @@ CERO answers each question with the smallest language model that is good enough.
 
 **The question it tests:** does this use less energy than always using the large model, after paying for its own overhead, without an unacceptable drop in answer quality? "No" or "only sometimes" are valid answers.
 
-Current state and real numbers: [PROGRESS.md](PROGRESS.md) and [docs/results_summary.md](docs/results_summary.md).
+What was done, decided and why: [docs/project_log.md](docs/project_log.md). Current state and real numbers: [PROGRESS.md](PROGRESS.md) and [docs/results_summary.md](docs/results_summary.md).
 
 ## Quick start on Windows
 
